@@ -97,7 +97,7 @@
         <x-filament::modal
             id="panel-switch"
             teleport="body"
-            :width="$isSlideOver ? 'md' : $modalWidth"
+            :width="$modalWidth ?? ($isSlideOver ? \Filament\Support\Enums\Width::Medium : \Filament\Support\Enums\Width::Screen)"
             :alignment="$isSlideOver ? null : 'center'"
             :slide-over="$isSlideOver"
             :sticky-header="$isSlideOver"

@@ -28,7 +28,7 @@ trait HasTriggerLayout
             isPhysicallyInSidebar: $classification['inSidebar'],
             hasTopbar: $hasTopbar,
             shouldTeleport: ! $classification['inSidebar'],
-            placement: $classification['placement'],
+            placement: $this->getDropdownPlacement() ?? $classification['placement'],
             spacingKey: $classification['spacingKey'],
             triggerShell: $classification['context'] === 'user-menu' ? 'dropdown-list-item' : 'button',
             sidebarVariant: $classification['sidebarVariant'],
@@ -94,7 +94,18 @@ trait HasTriggerLayout
             default => 'topbar',
         };
 
-        $placement = $context === 'sidebar' ? 'top-end' : 'bottom-end';
+        // Open direction follows the trigger's vertical position: hooks near the top
+        // of the sidebar drop down, hooks in the footer area open upward.
+        $sidebarTopHooks = [
+            PanelsRenderHook::SIDEBAR_START,
+            PanelsRenderHook::SIDEBAR_NAV_START,
+        ];
+
+        $placement = match (true) {
+            $context === 'sidebar' && in_array($hook, $sidebarTopHooks, true) => 'bottom-end',
+            $context === 'sidebar' => 'top-end',
+            default => 'bottom-end',
+        };
 
         $spacingKey = match ($hook) {
             PanelsRenderHook::SIDEBAR_NAV_START, PanelsRenderHook::SIDEBAR_NAV_END => 'sidebar-nav',

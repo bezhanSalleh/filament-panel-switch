@@ -6,6 +6,7 @@ use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Panel;
+use Filament\Support\Enums\Width;
 use Filament\Support\Components\Component;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -21,9 +22,11 @@ class PanelSwitch extends Component
 
     protected bool | Closure $isCircular = false;
 
+    protected string | Closure | null $dropdownPlacement = null;
+
     protected bool | Closure $isModalSlideOver = false;
 
-    protected string | Closure | null $modalWidth = null;
+    protected Width | string | Closure | null $modalWidth = null;
 
     protected bool | Closure $isSimple = false;
 
@@ -123,7 +126,7 @@ class PanelSwitch extends Component
         return $this;
     }
 
-    public function modalWidth(string | Closure | null $width = null): static
+    public function modalWidth(Width | string | Closure | null $width = null): static
     {
         $this->modalWidth = $width;
 
@@ -156,6 +159,20 @@ class PanelSwitch extends Component
         $this->isCircular = $condition;
 
         return $this;
+    }
+
+    public function dropdownPlacement(string | Closure | null $placement = null): static
+    {
+        $this->dropdownPlacement = $placement;
+
+        return $this;
+    }
+
+    public function getDropdownPlacement(): ?string
+    {
+        $placement = $this->evaluate($this->dropdownPlacement);
+
+        return $placement ? (string) $placement : null;
     }
 
     public function getTriggerStyle(): TriggerStyle
@@ -234,9 +251,15 @@ class PanelSwitch extends Component
         return (array) $this->evaluate($this->labels);
     }
 
-    public function getModalWidth(): string
+    public function getModalWidth(): Width | string | null
     {
-        return $this->evaluate($this->modalWidth) ?? 'screen';
+        $width = $this->evaluate($this->modalWidth);
+
+        if (is_string($width)) {
+            return Width::tryFrom($width) ?? $width;
+        }
+
+        return $width;
     }
 
     public function isAbleToSwitchPanels(): bool
@@ -261,7 +284,9 @@ class PanelSwitch extends Component
 
     public function isSimple(): bool
     {
-        return (bool) $this->evaluate($this->isSimple);
+        // Slide-over is a modal variant — asking for it takes priority over simple mode.
+        return (bool) $this->evaluate($this->isSimple)
+            && ! $this->isModalSlideOver();
     }
 
     public function isVisible(): bool

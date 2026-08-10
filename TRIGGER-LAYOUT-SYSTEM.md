@@ -141,6 +141,16 @@ The mapping is nearly 1:1 — replace "locale" with "panel":
 
 Differences to preserve: panel items navigate (`<a href>`), not `wire:click` — panel-switch needs **no Livewire component** since switching is a full navigation; the dark-icon light/dark pair (Alpine `isDark` getter with two `x-show` elements) has no language-switch counterpart and stays.
 
+## Implementation notes (feature/trigger-layout-system branch)
+
+The system above is now implemented in panel-switch (`Enums/TriggerStyle`, `TriggerLayout`, `Concerns/HasTriggerLayout`, `components/trigger.blade.php`), with these decisions:
+
+- **Display priority** — `slideOver(true)` wins over `simple(true)`: `isSimple()` returns `false` whenever slide-over is requested, since slide-over is a modal variant.
+- **Modal width** — `modalWidth()` accepts Filament's `Width` enum or a string (strings are coerced via `Width::tryFrom`). Unset width defaults per variant in the view: `Width::Medium` for slide-over, `Width::Screen` for the centered modal.
+- **Placement math** — sidebar hooks near the top (`SIDEBAR_START`, `SIDEBAR_NAV_START`) drop down (`bottom-end`); footer-area hooks (`SIDEBAR_NAV_END`, `SIDEBAR_FOOTER`, user-menu hooks without topbar) open upward (`top-end`); everything else `bottom-end`. `dropdownPlacement()` overrides all of it.
+- **RTL** — all positioning uses logical utilities (`start`/`end`/`ms`/`me`), so LTR/RTL mirroring is automatic; Filament's dropdown/modal components handle their own direction awareness.
+- **No Livewire component needed** — panel switching is full navigation (`<a href>`), unlike language-switch's `wire:click` roundtrip.
+
 ---
 
 ## `canSwitchPanels()` (existing panel-switch API)
