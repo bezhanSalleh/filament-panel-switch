@@ -2,6 +2,7 @@
 
 namespace BezhanSalleh\PanelSwitch;
 
+use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Panel;
@@ -14,6 +15,11 @@ use League\Uri\Uri;
 class PanelSwitch extends Component
 {
     use Concerns\HasPanelValidator;
+    use Concerns\HasTriggerLayout;
+
+    protected TriggerStyle | Closure | null $triggerStyle = null;
+
+    protected bool | Closure $isCircular = false;
 
     protected bool | Closure $isModalSlideOver = false;
 
@@ -63,6 +69,7 @@ class PanelSwitch extends Component
                 $currentPanel = $static->getCurrentPanel();
 
                 return view('filament-panel-switch::panel-switch-menu', [
+                    'panelSwitch' => $static,
                     'currentPanel' => $currentPanel,
                     'darkIcons' => $static->getDarkIcons(),
                     'hasTopbar' => $currentPanel->hasTopbar(),
@@ -135,6 +142,38 @@ class PanelSwitch extends Component
         $this->renderHook = $hook;
 
         return $this;
+    }
+
+    public function trigger(TriggerStyle | Closure | null $style = null): static
+    {
+        $this->triggerStyle = $style;
+
+        return $this;
+    }
+
+    public function circular(bool | Closure $condition = true): static
+    {
+        $this->isCircular = $condition;
+
+        return $this;
+    }
+
+    public function getTriggerStyle(): TriggerStyle
+    {
+        $style = $this->evaluate($this->triggerStyle);
+
+        if ($style instanceof TriggerStyle) {
+            return $style;
+        }
+
+        return $this->getRenderContext() === 'topbar'
+            ? TriggerStyle::Icon
+            : TriggerStyle::IconLabel;
+    }
+
+    public function isCircular(): bool
+    {
+        return (bool) $this->evaluate($this->isCircular);
     }
 
     public function slideOver(bool | Closure $condition = true): static

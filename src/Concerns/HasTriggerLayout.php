@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BezhanSalleh\PanelSwitch\Concerns;
+
+use BezhanSalleh\PanelSwitch\TriggerLayout;
+use Filament\View\PanelsRenderHook;
+
+trait HasTriggerLayout
+{
+    public function getTriggerLayout(): TriggerLayout
+    {
+        $hook = $this->getRenderHook();
+        $hasTopbar = $this->getCurrentPanel()->hasTopbar();
+
+        $classification = $this->classifyHook($hook, $hasTopbar);
+
+        $style = $this->getTriggerStyle();
+
+        $currentId = $this->getCurrentPanel()->getId();
+        $icons = $this->getIcons();
+
+        $renderAsImage = $this->getRenderIconAsImage() && isset($icons[$currentId]);
+
+        return new TriggerLayout(
+            renderContext: $classification['context'],
+            isPhysicallyInSidebar: $classification['inSidebar'],
+            hasTopbar: $hasTopbar,
+            shouldTeleport: ! $classification['inSidebar'],
+            placement: $classification['placement'],
+            spacingKey: $classification['spacingKey'],
+            triggerShell: $classification['context'] === 'user-menu' ? 'dropdown-list-item' : 'button',
+            sidebarVariant: $classification['sidebarVariant'],
+            triggerStyle: $style,
+            hasLabel: $style->hasLabel(),
+            hasVisual: $style->hasVisual(),
+            isCircular: $this->isCircular(),
+            shouldHideWhenCollapsed: $classification['hideWhenCollapsed'] && filament()->isSidebarCollapsibleOnDesktop(),
+            label: $this->isSimple()
+                ? (string) ($this->getLabels()[$currentId] ?? str($currentId)->ucfirst())
+                : $this->getModalHeading(),
+            icon: $icons[$currentId] ?? 'heroicon-o-square-2-stack',
+            darkIcon: $this->getDarkIcons()[$currentId] ?? null,
+            renderIconAsImage: $renderAsImage,
+        );
+    }
+
+    public function getRenderContext(): string
+    {
+        return $this->classifyHook(
+            $this->getRenderHook(),
+            $this->getCurrentPanel()->hasTopbar(),
+        )['context'];
+    }
+
+    /**
+     * @return array<string, bool|string|null>
+     */
+    protected function classifyHook(string $hook, bool $hasTopbar): array
+    {
+        $sidebarLogoHooks = [
+            PanelsRenderHook::SIDEBAR_LOGO_BEFORE,
+            PanelsRenderHook::SIDEBAR_LOGO_AFTER,
+        ];
+
+        $sidebarBodyHooks = [
+            PanelsRenderHook::SIDEBAR_START,
+            PanelsRenderHook::SIDEBAR_NAV_START,
+            PanelsRenderHook::SIDEBAR_NAV_END,
+            PanelsRenderHook::SIDEBAR_FOOTER,
+        ];
+
+        $userMenuOuterHooks = [
+            PanelsRenderHook::USER_MENU_BEFORE,
+            PanelsRenderHook::USER_MENU_AFTER,
+        ];
+
+        $userMenuProfileHooks = [
+            PanelsRenderHook::USER_MENU_PROFILE_BEFORE,
+            PanelsRenderHook::USER_MENU_PROFILE_AFTER,
+        ];
+
+        $inSidebar = in_array($hook, $sidebarLogoHooks, true)
+            || in_array($hook, $sidebarBodyHooks, true)
+            || (in_array($hook, $userMenuOuterHooks, true) && ! $hasTopbar)
+            || (in_array($hook, $userMenuProfileHooks, true) && ! $hasTopbar);
+
+        $context = match (true) {
+            in_array($hook, $sidebarLogoHooks, true) => 'topbar',
+            in_array($hook, $sidebarBodyHooks, true) => 'sidebar',
+            in_array($hook, $userMenuProfileHooks, true) => 'user-menu',
+            in_array($hook, $userMenuOuterHooks, true) => $hasTopbar ? 'topbar' : 'sidebar',
+            default => 'topbar',
+        };
+
+        $placement = $context === 'sidebar' ? 'top-end' : 'bottom-end';
+
+        $spacingKey = match ($hook) {
+            PanelsRenderHook::SIDEBAR_NAV_START, PanelsRenderHook::SIDEBAR_NAV_END => 'sidebar-nav',
+            PanelsRenderHook::TOPBAR_START, PanelsRenderHook::TOPBAR_END => 'topbar-edge',
+            PanelsRenderHook::USER_MENU_BEFORE => $hasTopbar ? 'user-menu-before' : 'none',
+            PanelsRenderHook::USER_MENU_AFTER => $hasTopbar ? 'user-menu-after' : 'none',
+            default => 'none',
+        };
+
+        $sidebarVariant = match ($context) {
+            'sidebar' => match (true) {
+                in_array($hook, $userMenuOuterHooks, true) => 'footer-item',
+                default => 'nav-item',
+            },
+            default => null,
+        };
+
+        $hideWhenCollapsed = in_array($hook, $sidebarLogoHooks, true);
+
+        return [
+            'inSidebar' => $inSidebar,
+            'context' => $context,
+            'placement' => $placement,
+            'spacingKey' => $spacingKey,
+            'sidebarVariant' => $sidebarVariant,
+            'hideWhenCollapsed' => $hideWhenCollapsed,
+        ];
+    }
+}
