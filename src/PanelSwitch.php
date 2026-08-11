@@ -523,7 +523,7 @@ class PanelSwitch extends Component
     private function ensureIconsAreUrls(array $icons): void
     {
         foreach ($icons as $panel => $icon) {
-            if (! str($icon)->startsWith(['http://', 'https://'])) {
+            if (! is_string($icon) || ! str($icon)->startsWith(['http://', 'https://'])) {
                 throw new \InvalidArgumentException("The icon for the [{$panel}] panel must be a URL starting with http:// or https://.");
             }
         }
