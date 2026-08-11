@@ -3,54 +3,63 @@
 namespace BezhanSalleh\PanelSwitch;
 
 use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
+use BezhanSalleh\PanelSwitch\Enums\Placement;
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Panel;
-use Filament\Support\Enums\Width;
 use Filament\Support\Components\Component;
+use Filament\Support\Enums\SlideOverPosition;
+use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Arr;
 use League\Uri\Uri;
 
 class PanelSwitch extends Component
 {
-    use Concerns\HasControlPanel;
+    use Concerns\HasDevTools;
     use Concerns\HasPanelValidator;
     use Concerns\HasTriggerLayout;
 
-    protected TriggerStyle | Closure | null $triggerStyle = null;
+    protected bool | Closure $isDropdownMode = false;
 
-    protected bool | Closure $isCircular = false;
+    protected Placement | string | Closure | null $dropdownPlacement = null;
 
-    protected string | Closure | null $dropdownPlacement = null;
+    protected bool | Closure $isSlideOver = false;
 
-    protected ItemStyle | Closure | null $itemStyle = null;
-
-    protected bool | Closure $isModalSlideOver = false;
+    protected SlideOverPosition | Closure | null $slideOverPosition = null;
 
     protected Width | string | Closure | null $modalWidth = null;
 
-    protected bool | Closure $isSimple = false;
+    protected string | Closure | null $modalHeading = null;
+
+    protected TriggerStyle | string | ViewContract | Closure | null $triggerStyle = null;
+
+    protected bool | Closure $isCircular = false;
+
+    protected ItemStyle | string | ViewContract | Closure | null $itemStyle = null;
+
+    protected string | int | Closure | null $cardWidth = null;
+
+    protected string | int | Closure | null $cardHeight = null;
+
+    protected int | Closure | null $iconSize = null;
 
     protected array | Closure $icons = [];
 
     protected array | Closure $darkIcons = [];
 
-    protected int | Closure | null $iconSize = null;
-
     protected array | Closure $labels = [];
 
     protected array | Closure | null $panels = null;
 
-    protected bool $renderIconAsImage = false;
+    protected bool | Closure $renderIconAsImage = false;
 
-    protected string | Closure $modalHeading = 'Switch Panels';
+    protected string | Closure | null $renderHook = null;
 
-    protected ?string $renderHook = null;
-
-    protected ?string $sortOrder = null;
+    protected string | Closure | null $sortOrder = null;
 
     public static function make(): static
     {
@@ -73,30 +82,108 @@ class PanelSwitch extends Component
                     return '';
                 }
 
-                $currentPanel = $static->getCurrentPanel();
-
                 return view('filament-panel-switch::panel-switch-menu', [
                     'panelSwitch' => $static,
-                    'currentPanel' => $currentPanel,
-                    'darkIcons' => $static->getDarkIcons(),
-                    'hasTopbar' => $currentPanel->hasTopbar(),
-                    'heading' => $static->getModalHeading(),
-                    'icons' => $static->getIcons(),
-                    'iconSize' => $static->getIconSize(),
-                    'isSimple' => $static->isSimple(),
-                    'isSlideOver' => $static->isModalSlideOver(),
-                    'labels' => $static->getLabels(),
-                    'modalWidth' => $static->getModalWidth(),
-                    'panels' => $static->getPanels(),
-                    'renderIconAsImage' => $static->getRenderIconAsImage(),
                 ]);
             },
         );
     }
 
-    public function modalHeading(string | Closure $modalHeading): static
+    /**
+     * Present the switcher as a dropdown. Calling this selects dropdown mode.
+     */
+    public function dropdown(Placement | string | Closure | null $placement = null): static
     {
-        $this->modalHeading = $modalHeading;
+        $this->isDropdownMode = true;
+
+        if ($placement !== null) {
+            $this->dropdownPlacement = $placement;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Present the switcher as a modal. Calling this selects modal mode.
+     */
+    public function modal(
+        bool | Closure | null $slideOver = null,
+        SlideOverPosition | Closure | null $slideOverPosition = null,
+        Width | string | Closure | null $width = null,
+        string | Closure | null $heading = null,
+    ): static {
+        $this->isDropdownMode = false;
+
+        if ($slideOver !== null) {
+            $this->isSlideOver = $slideOver;
+        }
+
+        if ($slideOverPosition !== null) {
+            $this->slideOverPosition = $slideOverPosition;
+        }
+
+        if ($width !== null) {
+            $this->modalWidth = $width;
+        }
+
+        if ($heading !== null) {
+            $this->modalHeading = $heading;
+        }
+
+        return $this;
+    }
+
+    public function getSlideOverPosition(): SlideOverPosition
+    {
+        return $this->evaluate($this->slideOverPosition) ?? SlideOverPosition::End;
+    }
+
+    public function trigger(
+        TriggerStyle | string | ViewContract | Closure | null $style = null,
+        bool | Closure | null $circular = null,
+    ): static {
+        if ($style !== null) {
+            $this->triggerStyle = $style;
+        }
+
+        if ($circular !== null) {
+            $this->isCircular = $circular;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Built-in style (enum or enum-value string), a Blade view name, or a View instance.
+     */
+    public function itemStyle(ItemStyle | string | ViewContract | Closure | null $style = null): static
+    {
+        $this->itemStyle = $style;
+
+        return $this;
+    }
+
+    /**
+     * Card geometry as CSS lengths — integers mean pixels.
+     */
+    public function card(
+        string | int | Closure | null $width = null,
+        string | int | Closure | null $height = null,
+    ): static {
+        if ($width !== null) {
+            $this->cardWidth = $width;
+        }
+
+        if ($height !== null) {
+            $this->cardHeight = $height;
+        }
+
+        return $this;
+    }
+
+    public function iconSize(int | Closure | null $size = null): static
+    {
+        $this->iconSize = $size;
 
         return $this;
     }
@@ -116,23 +203,9 @@ class PanelSwitch extends Component
         return $this;
     }
 
-    public function iconSize(int | Closure | null $size = null): static
-    {
-        $this->iconSize = $size;
-
-        return $this;
-    }
-
     public function labels(array | Closure $labels): static
     {
         $this->labels = $labels;
-
-        return $this;
-    }
-
-    public function modalWidth(Width | string | Closure | null $width = null): static
-    {
-        $this->modalWidth = $width;
 
         return $this;
     }
@@ -144,57 +217,60 @@ class PanelSwitch extends Component
         return $this;
     }
 
-    public function renderHook(string $hook): static
+    public function renderHook(string | Closure $hook): static
     {
         $this->renderHook = $hook;
 
         return $this;
     }
 
-    public function trigger(TriggerStyle | Closure | null $style = null): static
+    public function sort(string | Closure $order = 'asc'): static
     {
-        $this->triggerStyle = $style;
+        $this->sortOrder = $order;
 
         return $this;
     }
 
-    public function circular(bool | Closure $condition = true): static
+    public function isDropdown(): bool
     {
-        $this->isCircular = $condition;
-
-        return $this;
+        return (bool) $this->evaluate($this->isDropdownMode);
     }
 
-    public function dropdownPlacement(string | Closure | null $placement = null): static
+    public function isModal(): bool
     {
-        $this->dropdownPlacement = $placement;
+        return ! $this->isDropdown();
+    }
 
-        return $this;
+    public function isSlideOver(): bool
+    {
+        return $this->isModal() && (bool) $this->evaluate($this->isSlideOver);
     }
 
     public function getDropdownPlacement(): ?string
     {
         $placement = $this->evaluate($this->dropdownPlacement);
 
+        if ($placement instanceof Placement) {
+            return $placement->value;
+        }
+
         return $placement ? (string) $placement : null;
     }
 
-    public function itemStyle(ItemStyle | Closure | null $style = null): static
+    public function getModalWidth(): Width | string
     {
-        $this->itemStyle = $style;
+        $width = $this->evaluate($this->modalWidth);
 
-        return $this;
-    }
-
-    public function getItemStyle(): ItemStyle
-    {
-        $style = $this->evaluate($this->itemStyle);
-
-        if ($style instanceof ItemStyle) {
-            return $style;
+        if (is_string($width)) {
+            $width = Width::tryFrom($width) ?? $width;
         }
 
-        return $this->isModalSlideOver() ? ItemStyle::List : ItemStyle::Cards;
+        return $width ?? ($this->isSlideOver() ? Width::Medium : Width::Screen);
+    }
+
+    public function getModalHeading(): string
+    {
+        return (string) ($this->evaluate($this->modalHeading) ?? 'Switch Panels');
     }
 
     public function getTriggerStyle(): TriggerStyle
@@ -205,9 +281,28 @@ class PanelSwitch extends Component
             return $style;
         }
 
+        if (is_string($style) && ($enum = TriggerStyle::tryFrom($style)) !== null) {
+            return $enum;
+        }
+
         return $this->getRenderContext() === 'topbar'
             ? TriggerStyle::Icon
             : TriggerStyle::IconLabel;
+    }
+
+    public function getTriggerView(): ViewContract | string | null
+    {
+        $style = $this->evaluate($this->triggerStyle);
+
+        if ($style instanceof ViewContract) {
+            return $style;
+        }
+
+        if (is_string($style) && TriggerStyle::tryFrom($style) === null) {
+            return $style;
+        }
+
+        return null;
     }
 
     public function isCircular(): bool
@@ -215,37 +310,113 @@ class PanelSwitch extends Component
         return (bool) $this->evaluate($this->isCircular);
     }
 
-    public function slideOver(bool | Closure $condition = true): static
+    public function getItemStyle(): ItemStyle
     {
-        $this->isModalSlideOver = $condition;
+        $style = $this->evaluate($this->itemStyle);
 
-        return $this;
+        if ($style instanceof ItemStyle) {
+            return $style;
+        }
+
+        if (is_string($style) && ($enum = ItemStyle::tryFrom($style)) !== null) {
+            return $enum;
+        }
+
+        return $this->isSlideOver() ? ItemStyle::List : ItemStyle::Cards;
     }
 
-    public function simple(bool | Closure $condition = true): static
+    public function getItemsView(): ViewContract | string | null
     {
-        $this->isSimple = $condition;
+        $style = $this->evaluate($this->itemStyle);
 
-        return $this;
+        if ($style instanceof ViewContract) {
+            return $style;
+        }
+
+        if (is_string($style) && ItemStyle::tryFrom($style) === null) {
+            return $style;
+        }
+
+        return null;
     }
 
-    public function sort(string $order = 'asc'): static
+    public function getCardWidth(): string
     {
-        $this->sortOrder = $order;
+        $width = $this->evaluate($this->cardWidth);
 
-        return $this;
+        if (is_int($width)) {
+            return $width . 'px';
+        }
+
+        return $width ?? '9rem';
     }
 
-    public function getModalHeading(): string
+    public function getCardHeight(): ?string
     {
-        return (string) $this->evaluate($this->modalHeading);
+        $height = $this->evaluate($this->cardHeight);
+
+        if (is_int($height)) {
+            return $height . 'px';
+        }
+
+        return $height;
+    }
+
+    public function getIconSize(): int
+    {
+        return $this->evaluate($this->iconSize) ?? 32;
+    }
+
+    /**
+     * Renders the custom items view, or returns null when the built-in styles apply.
+     */
+    public function renderItems(): ?ViewContract
+    {
+        $view = $this->getItemsView();
+
+        if ($view === null) {
+            return null;
+        }
+
+        $data = [
+            'panelSwitch' => $this,
+            'panels' => $this->getPanels(),
+            'currentPanel' => $this->getCurrentPanel(),
+            'labels' => $this->getLabels(),
+            'icons' => $this->getIcons(),
+            'darkIcons' => $this->getDarkIcons(),
+            'iconSize' => $this->getIconSize(),
+            'isSlideOver' => $this->isSlideOver(),
+            'surface' => $this->isDropdown() ? 'dropdown' : ($this->isSlideOver() ? 'slide-over' : 'modal'),
+        ];
+
+        return $view instanceof ViewContract ? $view->with($data) : view($view, $data);
+    }
+
+    /**
+     * Renders the custom trigger view, or returns null when the built-in shells apply.
+     */
+    public function renderTrigger(TriggerLayout $layout): ?ViewContract
+    {
+        $view = $this->getTriggerView();
+
+        if ($view === null) {
+            return null;
+        }
+
+        $data = [
+            'panelSwitch' => $this,
+            'layout' => $layout,
+        ];
+
+        return $view instanceof ViewContract ? $view->with($data) : view($view, $data);
     }
 
     public function getIcons(): array
     {
         $icons = (array) $this->evaluate($this->icons);
 
-        if ($this->renderIconAsImage) {
+        if ($this->getRenderIconAsImage()) {
             $this->ensureIconsAreUrls($icons);
         }
 
@@ -256,32 +427,16 @@ class PanelSwitch extends Component
     {
         $darkIcons = (array) $this->evaluate($this->darkIcons);
 
-        if ($this->renderIconAsImage) {
+        if ($this->getRenderIconAsImage()) {
             $this->ensureIconsAreUrls($darkIcons);
         }
 
         return $darkIcons;
     }
 
-    public function getIconSize(): int
-    {
-        return $this->evaluate($this->iconSize) ?? 32;
-    }
-
     public function getLabels(): array
     {
         return (array) $this->evaluate($this->labels);
-    }
-
-    public function getModalWidth(): Width | string | null
-    {
-        $width = $this->evaluate($this->modalWidth);
-
-        if (is_string($width)) {
-            return Width::tryFrom($width) ?? $width;
-        }
-
-        return $width;
     }
 
     public function isAbleToSwitchPanels(): bool
@@ -297,16 +452,6 @@ class PanelSwitch extends Component
         }
 
         return true;
-    }
-
-    public function isModalSlideOver(): bool
-    {
-        return (bool) $this->evaluate($this->isModalSlideOver);
-    }
-
-    public function isSimple(): bool
-    {
-        return (bool) $this->evaluate($this->isSimple);
     }
 
     public function isVisible(): bool
@@ -361,8 +506,10 @@ class PanelSwitch extends Component
 
     public function getRenderHook(): string
     {
+        $hook = $this->evaluate($this->renderHook);
+
         return match (true) {
-            filled($this->renderHook) => $this->renderHook,
+            filled($hook) => (string) $hook,
             $this->getCurrentPanel()->hasTopbar() => PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
             default => PanelsRenderHook::USER_MENU_BEFORE
         };

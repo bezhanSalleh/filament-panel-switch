@@ -37,7 +37,7 @@ trait HasTriggerLayout
             hasVisual: $style->hasVisual(),
             isCircular: $this->isCircular(),
             shouldHideWhenCollapsed: $classification['hideWhenCollapsed'] && filament()->isSidebarCollapsibleOnDesktop(),
-            label: $this->isSimple()
+            label: $this->isDropdown()
                 ? (string) ($this->getLabels()[$currentId] ?? str($currentId)->ucfirst())
                 : $this->getModalHeading(),
             icon: $icons[$currentId] ?? 'heroicon-o-square-2-stack',

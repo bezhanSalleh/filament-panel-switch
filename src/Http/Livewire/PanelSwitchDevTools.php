@@ -8,9 +8,9 @@ use BezhanSalleh\PanelSwitch\PanelSwitch;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
-class PanelSwitchControlPanel extends Component
+class PanelSwitchDevTools extends Component
 {
-    public const SESSION_KEY = 'panel-switch-control';
+    public const SESSION_KEY = 'panel-switch-dev-tools';
 
     /** Widths that make sense for the switcher modal / slide-over. */
     public const MODAL_WIDTHS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl', 'full', 'screen'];
@@ -27,17 +27,23 @@ class PanelSwitchControlPanel extends Component
 
     public bool $circular = false;
 
-    public string $display = 'dropdown';
+    public string $display = 'modal';
 
     public bool $slideOver = false;
 
+    public string $slideOverPosition = 'end';
+
     public string $items = '';
 
-    public string $dropdownPlacement = '';
+    public string $placement = '';
 
-    public string $modalWidth = '';
+    public string $width = '';
 
     public int $iconSize = 32;
+
+    public string $cardWidth = '';
+
+    public string $cardHeight = '';
 
     public string $sort = '';
 
@@ -46,16 +52,18 @@ class PanelSwitchControlPanel extends Component
      * position. Only updated on mount() — so in non-live mode the panel doesn't
      * jump around while the user is still editing dirty values.
      */
-    public string $appliedDisplay = 'dropdown';
+    public string $appliedDisplay = 'modal';
 
     public bool $appliedSlideOver = false;
+
+    public string $appliedSlideOverPosition = 'end';
 
     public function mount(): void
     {
         $panel = filament()->getCurrentOrDefaultPanel();
 
         $this->topbar = $panel->hasTopbar();
-        $this->live = PanelSwitch::make()->isControlPanelLive();
+        $this->live = PanelSwitch::make()->hasLiveDevTools();
 
         $overrides = session(self::SESSION_KEY, []);
 
@@ -66,7 +74,11 @@ class PanelSwitchControlPanel extends Component
         }
 
         if (! in_array($this->display, ['dropdown', 'modal'], true)) {
-            $this->display = 'dropdown';
+            $this->display = 'modal';
+        }
+
+        if (! in_array($this->slideOverPosition, ['start', 'end'], true)) {
+            $this->slideOverPosition = 'end';
         }
 
         if (! in_array($this->items, ['', 'cards', 'list'], true)) {
@@ -77,8 +89,8 @@ class PanelSwitchControlPanel extends Component
             $this->triggerStyle = '';
         }
 
-        if (! in_array($this->modalWidth, ['', ...self::MODAL_WIDTHS], true)) {
-            $this->modalWidth = '';
+        if (! in_array($this->width, ['', ...self::MODAL_WIDTHS], true)) {
+            $this->width = '';
         }
 
         if (! in_array($this->sort, ['', 'asc', 'desc'], true)) {
@@ -87,6 +99,7 @@ class PanelSwitchControlPanel extends Component
 
         $this->appliedDisplay = $this->display;
         $this->appliedSlideOver = $this->slideOver;
+        $this->appliedSlideOverPosition = $this->slideOverPosition;
     }
 
     public function updated(mixed $property, mixed $value = null): void
@@ -106,10 +119,13 @@ class PanelSwitchControlPanel extends Component
             'circular' => $this->circular,
             'display' => $this->display,
             'slideOver' => $this->slideOver,
+            'slideOverPosition' => $this->slideOverPosition,
             'items' => $this->items,
-            'dropdownPlacement' => $this->dropdownPlacement,
-            'modalWidth' => $this->modalWidth,
+            'placement' => $this->placement,
+            'width' => $this->width,
             'iconSize' => $this->iconSize,
+            'cardWidth' => $this->cardWidth,
+            'cardHeight' => $this->cardHeight,
             'sort' => $this->sort,
         ]);
 
@@ -120,6 +136,16 @@ class PanelSwitchControlPanel extends Component
         }
 
         $this->isDirty = true;
+    }
+
+    public function applyCardWidth(): void
+    {
+        $this->updated('cardWidth');
+    }
+
+    public function applyCardHeight(): void
+    {
+        $this->updated('cardHeight');
     }
 
     public function applyOverrides(): void
@@ -138,7 +164,7 @@ class PanelSwitchControlPanel extends Component
 
     public function render(): View
     {
-        return view('filament-panel-switch::control-panel', [
+        return view('filament-panel-switch::dev-tools', [
             'hasTopbar' => $this->topbar,
         ]);
     }

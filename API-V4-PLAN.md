@@ -23,6 +23,7 @@ PanelSwitch::make()
     // …or…
     ->modal(
         slideOver: true,                          // modal feature toggle
+        slideOverPosition: SlideOverPosition::Start, // Filament enum; default End
         width: Width::Large,                      // auto: md slide-over / screen modal
         heading: 'Switch Panels',                 // also the modal-mode trigger label
     )
@@ -33,7 +34,7 @@ PanelSwitch::make()
     ->iconSize(40)                                // general icon knob; honored where custom sizing applies (cards)
 
     // ── dev ──────────────────────────────────────────────
-    ->controlPanel(live: false);
+    ->devTools(live: false);                      // named devTools — "panel" is this package's core noun
 ```
 
 ## Signatures
@@ -52,9 +53,10 @@ PanelSwitch::make()
 | `itemStyle()` | `ItemStyle \| string \| View \| Closure \| null` | see custom rendering |
 | `card()` | `width: string \| int \| Closure \| null`, `height: string \| int \| Closure \| null` | int → px; defaults `9rem` / auto (content-centered when height set) |
 | `iconSize()` | `int \| Closure \| null` | default 32 |
-| `controlPanel()` | `bool \| Closure`, `live: bool \| Closure` | local + debug gated |
+| `devTools()` | `bool \| Closure`, `live: bool \| Closure` | local + debug gated |
 
-All named arguments are optional and only touch what is passed; every setter accepts a `Closure`.
+All named arguments are optional and only touch what is passed; every setter and named argument
+accepts a `Closure` (evaluated via Filament's `evaluate()`).
 
 ## Enums
 

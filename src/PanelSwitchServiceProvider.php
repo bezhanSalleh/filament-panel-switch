@@ -2,10 +2,9 @@
 
 namespace BezhanSalleh\PanelSwitch;
 
-use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
-use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
-use BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchControlPanel;
+use BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchDevTools;
 use Filament\Facades\Filament;
+use Filament\Support\Enums\SlideOverPosition;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Blade;
@@ -26,21 +25,21 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
-        Livewire::component('panel-switch-control-panel', PanelSwitchControlPanel::class);
+        Livewire::component('panel-switch-dev-tools', PanelSwitchDevTools::class);
 
         Filament::serving(PanelSwitch::boot(...));
 
-        $this->bootControlPanel();
+        $this->bootDevTools();
     }
 
-    protected function bootControlPanel(): void
+    protected function bootDevTools(): void
     {
         PanelSwitch::configureUsing(function (PanelSwitch $panelSwitch): void {
-            if (! $panelSwitch->isControlPanelEnabled()) {
+            if (! $panelSwitch->hasDevTools()) {
                 return;
             }
 
-            $overrides = session(PanelSwitchControlPanel::SESSION_KEY, []);
+            $overrides = session(PanelSwitchDevTools::SESSION_KEY, []);
 
             if (empty($overrides)) {
                 return;
@@ -54,32 +53,34 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
                 $panelSwitch->renderHook((string) $overrides['renderHook']);
             }
 
-            if (! empty($overrides['triggerStyle'])) {
-                $panelSwitch->trigger(TriggerStyle::from($overrides['triggerStyle']));
+            if (! empty($overrides['triggerStyle']) || isset($overrides['circular'])) {
+                $panelSwitch->trigger(
+                    style: empty($overrides['triggerStyle']) ? null : (string) $overrides['triggerStyle'],
+                    circular: isset($overrides['circular']) ? (bool) $overrides['circular'] : null,
+                );
             }
 
-            if (isset($overrides['circular'])) {
-                $panelSwitch->circular((bool) $overrides['circular']);
-            }
-
-            if (! empty($overrides['display'])) {
-                $panelSwitch->simple($overrides['display'] === 'dropdown');
-            }
-
-            if (isset($overrides['slideOver'])) {
-                $panelSwitch->slideOver((bool) $overrides['slideOver']);
+            if (($overrides['display'] ?? null) === 'dropdown') {
+                $panelSwitch->dropdown(
+                    placement: empty($overrides['placement']) ? null : (string) $overrides['placement'],
+                );
+            } elseif (($overrides['display'] ?? null) === 'modal') {
+                $panelSwitch->modal(
+                    slideOver: (bool) ($overrides['slideOver'] ?? false),
+                    slideOverPosition: SlideOverPosition::tryFrom((string) ($overrides['slideOverPosition'] ?? '')),
+                    width: empty($overrides['width']) ? null : (string) $overrides['width'],
+                );
             }
 
             if (! empty($overrides['items'])) {
-                $panelSwitch->itemStyle(ItemStyle::from($overrides['items']));
+                $panelSwitch->itemStyle((string) $overrides['items']);
             }
 
-            if (! empty($overrides['dropdownPlacement'])) {
-                $panelSwitch->dropdownPlacement((string) $overrides['dropdownPlacement']);
-            }
-
-            if (! empty($overrides['modalWidth'])) {
-                $panelSwitch->modalWidth((string) $overrides['modalWidth']);
+            if (! empty($overrides['cardWidth']) || ! empty($overrides['cardHeight'])) {
+                $panelSwitch->card(
+                    width: empty($overrides['cardWidth']) ? null : (string) $overrides['cardWidth'],
+                    height: empty($overrides['cardHeight']) ? null : (string) $overrides['cardHeight'],
+                );
             }
 
             if (isset($overrides['iconSize'])) {
@@ -94,7 +95,7 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
         Filament::serving(function (): void {
             $panelSwitch = PanelSwitch::make();
 
-            if (! $panelSwitch->isControlPanelEnabled()) {
+            if (! $panelSwitch->hasDevTools()) {
                 return;
             }
 
@@ -105,7 +106,7 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
 
             FilamentView::registerRenderHook(
                 name: PanelsRenderHook::BODY_END,
-                hook: fn (): string => Blade::render('<livewire:panel-switch-control-panel />'),
+                hook: fn (): string => Blade::render('<livewire:panel-switch-dev-tools />'),
             );
         });
     }

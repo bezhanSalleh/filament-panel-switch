@@ -37,10 +37,10 @@
         section: $persist('trigger').as('fps-cp-section')
     }"
     dir="ltr"
-    class="fps-control-panel dark fixed bottom-4 {{ $positionClass }} z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-black shadow-2xl ring-1 ring-white/5"
+    class="fps-dev-tools dark fixed bottom-4 {{ $positionClass }} z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-black shadow-2xl ring-1 ring-white/5"
 >
     <style>
-        @keyframes fps-control-panel-enter {
+        @keyframes fps-dev-tools-enter {
             from {
                 opacity: 0;
                 transform: translateY(12px) scale(.98);
@@ -52,24 +52,24 @@
             }
         }
 
-        .fps-control-panel {
-            animation: fps-control-panel-enter .32s cubic-bezier(.16, 1, .3, 1) both;
+        .fps-dev-tools {
+            animation: fps-dev-tools-enter .32s cubic-bezier(.16, 1, .3, 1) both;
         }
 
         /* CSS grid 0fr → 1fr trick for smooth, coordinated accordion height transitions —
            avoids the measurement flicker of JS-driven height animations and keeps the
            close/open pair perfectly in sync regardless of content height. */
-        .fps-control-panel-body {
+        .fps-dev-tools-body {
             display: grid;
             grid-template-rows: 0fr;
             transition: grid-template-rows .28s cubic-bezier(.4, 0, .2, 1);
         }
 
-        .fps-control-panel-body[data-open="true"] {
+        .fps-dev-tools-body[data-open="true"] {
             grid-template-rows: 1fr;
         }
 
-        .fps-control-panel-body>.fps-control-panel-body-inner {
+        .fps-dev-tools-body>.fps-dev-tools-body-inner {
             overflow: hidden;
             min-height: 0;
         }
@@ -94,8 +94,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
             </button>
-            <div data-open="true" x-bind:data-open="section === 'trigger' ? 'true' : 'false'" class="fps-control-panel-body">
-                <div class="fps-control-panel-body-inner">
+            <div data-open="true" x-bind:data-open="section === 'trigger' ? 'true' : 'false'" class="fps-dev-tools-body">
+                <div class="fps-dev-tools-body-inner">
                     <div class="space-y-3 p-4">
                         <div class="{{ $wrapperClass }}">
                             <x-filament::input.wrapper class="[&_.fi-input-wrp-content-ctn]:items-center! [&_.fi-input-wrp-content-ctn]:flex [&_.fi-input-wrp-content-ctn]:justify-end [&_.fi-input-wrp-content-ctn]:pe-2">
@@ -169,8 +169,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
             </button>
-            <div x-bind:data-open="section === 'display' ? 'true' : 'false'" class="fps-control-panel-body">
-                <div class="fps-control-panel-body-inner">
+            <div x-bind:data-open="section === 'display' ? 'true' : 'false'" class="fps-dev-tools-body">
+                <div class="fps-dev-tools-body-inner">
                     <div class="space-y-3 p-4">
                         <div class="{{ $wrapperClass }}">
                             <x-filament::input.wrapper>
@@ -187,6 +187,18 @@
                         <div @class(['flex items-center justify-between', 'opacity-40 pointer-events-none' => !$isModal])>
                             <span class="{{ $labelClass }}">Slide-over</span>
                             <x-filament::toggle class="{{ $toggleClass }}" :state="$slideOver ? 'true' : 'false'" wire:click="$toggle('slideOver')" :disabled="!$isModal" />
+                        </div>
+
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $slideOver)])>
+                            <x-filament::input.wrapper :disabled="!($isModal && $slideOver)">
+                                <x-slot name="prefix">
+                                    <span class="{{ $labelClass }}">Position</span>
+                                </x-slot>
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="slideOverPosition" :disabled="!($isModal && $slideOver)">
+                                    <option value="end">End</option>
+                                    <option value="start">Start</option>
+                                </x-filament::input.select>
+                            </x-filament::input.wrapper>
                         </div>
 
                         <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
@@ -207,7 +219,7 @@
                                 <x-slot name="prefix">
                                     <span class="{{ $labelClass }}">Placement</span>
                                 </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="dropdownPlacement" :disabled="!$isDropdown">
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="placement" :disabled="!$isDropdown">
                                     <option value="">Auto (position-aware)</option>
                                     <option value="top-start">Top Start</option>
                                     <option value="top">Top</option>
@@ -224,10 +236,10 @@
                                 <x-slot name="prefix">
                                     <span class="{{ $labelClass }}">Width</span>
                                 </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="modalWidth" :disabled="!$isModal">
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="width" :disabled="!$isModal">
                                     <option value="">Auto (md slide-over / screen modal)</option>
-                                    @foreach (\BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchControlPanel::MODAL_WIDTHS as $width)
-                                        <option value="{{ $width }}">{{ $width }}</option>
+                                    @foreach (\BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchDevTools::MODAL_WIDTHS as $widthOption)
+                                        <option value="{{ $widthOption }}">{{ $widthOption }}</option>
                                     @endforeach
                                 </x-filament::input.select>
                             </x-filament::input.wrapper>
@@ -245,6 +257,24 @@
                                     <option value="40">40</option>
                                     <option value="48">48</option>
                                 </x-filament::input.select>
+                            </x-filament::input.wrapper>
+                        </div>
+
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
+                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
+                                <x-slot name="prefix">
+                                    <span class="{{ $labelClass }}">Card W</span>
+                                </x-slot>
+                                <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardWidth" x-on:blur="$wire.applyCardWidth()" x-on:keydown.enter.prevent="$wire.applyCardWidth()" placeholder="9rem" :disabled="!($isModal && $isCardsResolved)" />
+                            </x-filament::input.wrapper>
+                        </div>
+
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
+                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
+                                <x-slot name="prefix">
+                                    <span class="{{ $labelClass }}">Card H</span>
+                                </x-slot>
+                                <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardHeight" x-on:blur="$wire.applyCardHeight()" x-on:keydown.enter.prevent="$wire.applyCardHeight()" placeholder="auto" :disabled="!($isModal && $isCardsResolved)" />
                             </x-filament::input.wrapper>
                         </div>
 

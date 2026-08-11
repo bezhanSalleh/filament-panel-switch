@@ -7,6 +7,8 @@
     'iconSize' => 32,
     'renderIconAsImage' => false,
     'itemStyle' => \BezhanSalleh\PanelSwitch\Enums\ItemStyle::Cards,
+    'cardWidth' => '9rem',
+    'cardHeight' => null,
 ])
 
 @php
@@ -80,9 +82,13 @@
             <a
                 href="{{ $url }}"
                 @class([
-                    'panel-switch-card group relative flex w-36 max-w-full flex-col items-center justify-center gap-y-3 rounded-xl p-4 shadow-sm ring-1 transition duration-75',
+                    'panel-switch-card group relative flex max-w-full flex-col items-center justify-center gap-y-3 rounded-xl p-4 shadow-sm ring-1 transition duration-75',
                     'ring-primary-600 bg-primary-50 dark:ring-primary-400 dark:bg-primary-400/10 pointer-events-none' => $isCurrentPanel,
                     'ring-gray-950/10 bg-white hover:ring-primary-600 dark:ring-white/10 dark:bg-white/5 dark:hover:ring-primary-400' => ! $isCurrentPanel,
+                ])
+                @style([
+                    "width: {$cardWidth}",
+                    "height: {$cardHeight}" => filled($cardHeight),
                 ])
             >
                 @if ($isCurrentPanel)
