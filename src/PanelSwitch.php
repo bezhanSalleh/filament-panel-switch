@@ -15,6 +15,7 @@ use League\Uri\Uri;
 
 class PanelSwitch extends Component
 {
+    use Concerns\HasControlPanel;
     use Concerns\HasPanelValidator;
     use Concerns\HasTriggerLayout;
 
