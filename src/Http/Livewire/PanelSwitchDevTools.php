@@ -62,8 +62,17 @@ class PanelSwitchDevTools extends Component
     {
         $panel = filament()->getCurrentOrDefaultPanel();
 
+        // Seed from the effective configuration so the controls reflect
+        // what the app actually renders; session overrides refine below.
+        $panelSwitch = PanelSwitch::make();
+
         $this->topbar = $panel->hasTopbar();
-        $this->live = PanelSwitch::make()->hasLiveDevTools();
+        $this->live = $panelSwitch->hasLiveDevTools();
+        $this->display = $panelSwitch->isDropdown() ? 'dropdown' : 'modal';
+        $this->slideOver = $panelSwitch->isSlideOver();
+        $this->slideOverPosition = $panelSwitch->getSlideOverPosition()->value;
+        $this->circular = $panelSwitch->isCircular();
+        $this->iconSize = $panelSwitch->getIconSize();
 
         $overrides = session(self::SESSION_KEY, []);
 

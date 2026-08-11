@@ -184,99 +184,107 @@
                             </x-filament::input.wrapper>
                         </div>
 
-                        <div @class(['flex items-center justify-between', 'opacity-40 pointer-events-none' => !$isModal])>
-                            <span class="{{ $labelClass }}">Slide-over</span>
-                            <x-filament::toggle class="{{ $toggleClass }}" :state="$slideOver ? 'true' : 'false'" wire:click="$toggle('slideOver')" :disabled="!$isModal" />
-                        </div>
+                        @if ($isDropdown)
+                            <div class="{{ $wrapperClass }}">
+                                <x-filament::input.wrapper>
+                                    <x-slot name="prefix">
+                                        <span class="{{ $labelClass }}">Placement</span>
+                                    </x-slot>
+                                    <x-filament::input.select class="{{ $selectClass }}" wire:model.live="placement">
+                                        <option value="">Auto (position-aware)</option>
+                                        <option value="top-start">Top Start</option>
+                                        <option value="top">Top</option>
+                                        <option value="top-end">Top End</option>
+                                        <option value="bottom-start">Bottom Start</option>
+                                        <option value="bottom">Bottom</option>
+                                        <option value="bottom-end">Bottom End</option>
+                                    </x-filament::input.select>
+                                </x-filament::input.wrapper>
+                            </div>
+                        @endif
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $slideOver)])>
-                            <x-filament::input.wrapper :disabled="!($isModal && $slideOver)">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Position</span>
-                                </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="slideOverPosition" :disabled="!($isModal && $slideOver)">
-                                    <option value="end">End</option>
-                                    <option value="start">Start</option>
-                                </x-filament::input.select>
-                            </x-filament::input.wrapper>
-                        </div>
+                        @if ($isModal)
+                            <div class="flex items-center justify-between">
+                                <span class="{{ $labelClass }}">Slide-over</span>
+                                <x-filament::toggle class="{{ $toggleClass }}" :state="$slideOver ? 'true' : 'false'" wire:click="$toggle('slideOver')" />
+                            </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
-                            <x-filament::input.wrapper :disabled="!$isModal">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Items</span>
-                                </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="items" :disabled="!$isModal">
-                                    <option value="">Auto (cards modal / list slide-over)</option>
-                                    <option value="cards">Cards</option>
-                                    <option value="list">List</option>
-                                </x-filament::input.select>
-                            </x-filament::input.wrapper>
-                        </div>
+                            @if ($slideOver)
+                                <div class="{{ $wrapperClass }}">
+                                    <x-filament::input.wrapper>
+                                        <x-slot name="prefix">
+                                            <span class="{{ $labelClass }}">Position</span>
+                                        </x-slot>
+                                        <x-filament::input.select class="{{ $selectClass }}" wire:model.live="slideOverPosition">
+                                            <option value="end">End</option>
+                                            <option value="start">Start</option>
+                                        </x-filament::input.select>
+                                    </x-filament::input.wrapper>
+                                </div>
+                            @endif
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isDropdown])>
-                            <x-filament::input.wrapper :disabled="!$isDropdown">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Placement</span>
-                                </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="placement" :disabled="!$isDropdown">
-                                    <option value="">Auto (position-aware)</option>
-                                    <option value="top-start">Top Start</option>
-                                    <option value="top">Top</option>
-                                    <option value="top-end">Top End</option>
-                                    <option value="bottom-start">Bottom Start</option>
-                                    <option value="bottom">Bottom</option>
-                                    <option value="bottom-end">Bottom End</option>
-                                </x-filament::input.select>
-                            </x-filament::input.wrapper>
-                        </div>
+                            <div class="{{ $wrapperClass }}">
+                                <x-filament::input.wrapper>
+                                    <x-slot name="prefix">
+                                        <span class="{{ $labelClass }}">Items</span>
+                                    </x-slot>
+                                    <x-filament::input.select class="{{ $selectClass }}" wire:model.live="items">
+                                        <option value="">Auto (cards modal / list slide-over)</option>
+                                        <option value="cards">Cards</option>
+                                        <option value="list">List</option>
+                                    </x-filament::input.select>
+                                </x-filament::input.wrapper>
+                            </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
-                            <x-filament::input.wrapper :disabled="!$isModal">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Width</span>
-                                </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="width" :disabled="!$isModal">
-                                    <option value="">Auto (md slide-over / screen modal)</option>
-                                    @foreach (\BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchDevTools::MODAL_WIDTHS as $widthOption)
-                                        <option value="{{ $widthOption }}">{{ $widthOption }}</option>
-                                    @endforeach
-                                </x-filament::input.select>
-                            </x-filament::input.wrapper>
-                        </div>
+                            <div class="{{ $wrapperClass }}">
+                                <x-filament::input.wrapper>
+                                    <x-slot name="prefix">
+                                        <span class="{{ $labelClass }}">Width</span>
+                                    </x-slot>
+                                    <x-filament::input.select class="{{ $selectClass }}" wire:model.live="width">
+                                        <option value="">Auto (md slide-over / screen modal)</option>
+                                        @foreach (\BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchDevTools::MODAL_WIDTHS as $widthOption)
+                                            <option value="{{ $widthOption }}">{{ $widthOption }}</option>
+                                        @endforeach
+                                    </x-filament::input.select>
+                                </x-filament::input.wrapper>
+                            </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
-                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Icon Size</span>
-                                </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="iconSize" :disabled="!($isModal && $isCardsResolved)">
-                                    <option value="16">16</option>
-                                    <option value="24">24</option>
-                                    <option value="32">32</option>
-                                    <option value="40">40</option>
-                                    <option value="48">48</option>
-                                </x-filament::input.select>
-                            </x-filament::input.wrapper>
-                        </div>
+                            @if ($isCardsResolved)
+                                <div class="{{ $wrapperClass }}">
+                                    <x-filament::input.wrapper>
+                                        <x-slot name="prefix">
+                                            <span class="{{ $labelClass }}">Icon Size</span>
+                                        </x-slot>
+                                        <x-filament::input.select class="{{ $selectClass }}" wire:model.live="iconSize">
+                                            <option value="16">16</option>
+                                            <option value="24">24</option>
+                                            <option value="32">32</option>
+                                            <option value="40">40</option>
+                                            <option value="48">48</option>
+                                        </x-filament::input.select>
+                                    </x-filament::input.wrapper>
+                                </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
-                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Card W</span>
-                                </x-slot>
-                                <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardWidth" x-on:blur="$wire.applyCardWidth()" x-on:keydown.enter.prevent="$wire.applyCardWidth()" placeholder="9rem" :disabled="!($isModal && $isCardsResolved)" />
-                            </x-filament::input.wrapper>
-                        </div>
+                                <div class="{{ $wrapperClass }}">
+                                    <x-filament::input.wrapper>
+                                        <x-slot name="prefix">
+                                            <span class="{{ $labelClass }}">Card W</span>
+                                        </x-slot>
+                                        <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardWidth" x-on:blur="$wire.applyCardWidth()" x-on:keydown.enter.prevent="$wire.applyCardWidth()" placeholder="9rem" />
+                                    </x-filament::input.wrapper>
+                                </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
-                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
-                                <x-slot name="prefix">
-                                    <span class="{{ $labelClass }}">Card H</span>
-                                </x-slot>
-                                <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardHeight" x-on:blur="$wire.applyCardHeight()" x-on:keydown.enter.prevent="$wire.applyCardHeight()" placeholder="auto" :disabled="!($isModal && $isCardsResolved)" />
-                            </x-filament::input.wrapper>
-                        </div>
+                                <div class="{{ $wrapperClass }}">
+                                    <x-filament::input.wrapper>
+                                        <x-slot name="prefix">
+                                            <span class="{{ $labelClass }}">Card H</span>
+                                        </x-slot>
+                                        <x-filament::input class="{{ $selectClass }}" type="text" wire:model="cardHeight" x-on:blur="$wire.applyCardHeight()" x-on:keydown.enter.prevent="$wire.applyCardHeight()" placeholder="auto" />
+                                    </x-filament::input.wrapper>
+                                </div>
+                            @endif
+                        @endif
 
                         <div class="{{ $wrapperClass }}">
                             <x-filament::input.wrapper>
