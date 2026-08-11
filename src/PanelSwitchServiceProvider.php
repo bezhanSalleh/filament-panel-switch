@@ -2,6 +2,7 @@
 
 namespace BezhanSalleh\PanelSwitch;
 
+use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
 use BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchControlPanel;
 use Filament\Facades\Filament;
@@ -63,7 +64,14 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
 
             if (! empty($overrides['display'])) {
                 $panelSwitch->simple($overrides['display'] === 'dropdown');
-                $panelSwitch->slideOver($overrides['display'] === 'slide-over');
+            }
+
+            if (isset($overrides['slideOver'])) {
+                $panelSwitch->slideOver((bool) $overrides['slideOver']);
+            }
+
+            if (! empty($overrides['items'])) {
+                $panelSwitch->itemStyle(ItemStyle::from($overrides['items']));
             }
 
             if (! empty($overrides['dropdownPlacement'])) {

@@ -29,6 +29,10 @@ class PanelSwitchControlPanel extends Component
 
     public string $display = 'dropdown';
 
+    public bool $slideOver = false;
+
+    public string $items = '';
+
     public string $dropdownPlacement = '';
 
     public string $modalWidth = '';
@@ -43,6 +47,8 @@ class PanelSwitchControlPanel extends Component
      * jump around while the user is still editing dirty values.
      */
     public string $appliedDisplay = 'dropdown';
+
+    public bool $appliedSlideOver = false;
 
     public function mount(): void
     {
@@ -59,8 +65,12 @@ class PanelSwitchControlPanel extends Component
             }
         }
 
-        if (! in_array($this->display, ['dropdown', 'modal', 'slide-over'], true)) {
+        if (! in_array($this->display, ['dropdown', 'modal'], true)) {
             $this->display = 'dropdown';
+        }
+
+        if (! in_array($this->items, ['', 'cards', 'list'], true)) {
+            $this->items = '';
         }
 
         if (! in_array($this->triggerStyle, ['', 'icon', 'icon-label', 'label'], true)) {
@@ -76,6 +86,7 @@ class PanelSwitchControlPanel extends Component
         }
 
         $this->appliedDisplay = $this->display;
+        $this->appliedSlideOver = $this->slideOver;
     }
 
     public function updated(mixed $property, mixed $value = null): void
@@ -94,6 +105,8 @@ class PanelSwitchControlPanel extends Component
             'triggerStyle' => $this->triggerStyle,
             'circular' => $this->circular,
             'display' => $this->display,
+            'slideOver' => $this->slideOver,
+            'items' => $this->items,
             'dropdownPlacement' => $this->dropdownPlacement,
             'modalWidth' => $this->modalWidth,
             'iconSize' => $this->iconSize,

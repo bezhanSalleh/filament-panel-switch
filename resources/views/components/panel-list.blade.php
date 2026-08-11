@@ -6,17 +6,18 @@
     'darkIcons' => [],
     'iconSize' => 32,
     'renderIconAsImage' => false,
-    'slideOver' => false,
+    'itemStyle' => \BezhanSalleh\PanelSwitch\Enums\ItemStyle::Cards,
 ])
 
 @php
-    $defaultIcon = $slideOver ? 'heroicon-o-square-2-stack' : 'heroicon-s-square-2-stack';
-    $defaultImage = 'https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/3.x/art/banner.jpg';
-    $tag = $slideOver ? 'ul' : 'div';
-    $tagClasses = match ($tag) {
-        'ul' => 'space-y-2',
-        default => 'flex flex-wrap items-center justify-center gap-4 md:gap-6'
-    };
+    use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
+
+    $isList = $itemStyle === ItemStyle::List;
+    $defaultIcon = 'heroicon-o-square-2-stack';
+    $tag = $isList ? 'ul' : 'div';
+    $tagClasses = $isList
+        ? 'space-y-2'
+        : 'flex flex-wrap items-stretch justify-center gap-3';
 @endphp
 
 <{{ $tag }} class="{{ $tagClasses }}">
@@ -24,38 +25,39 @@
         @php
             $isCurrentPanel = $id === $currentPanel->getId();
             $panelLabel = $labels[$id] ?? str($id)->ucfirst();
-            $panelIcon = $icons[$id] ?? ($renderIconAsImage ? $defaultImage : $defaultIcon);
+            $itemRenderAsImage = $renderIconAsImage && isset($icons[$id]);
+            $panelIcon = $icons[$id] ?? $defaultIcon;
             $panelDarkIcon = $darkIcons[$id] ?? null;
         @endphp
 
-        @if ($slideOver)
+        @if ($isList)
             <li>
                 <a
                     href="{{ $url }}"
                     @class([
-                        "flex items-center gap-x-4 p-3 rounded-xl transition duration-75",
-                        "hover:bg-gray-50 dark:hover:bg-white/5" => ! $isCurrentPanel,
-                        "bg-primary-50 dark:bg-primary-400/10 pointer-events-none" => $isCurrentPanel,
+                        'panel-switch-item flex items-center gap-x-4 p-3 rounded-xl transition duration-75',
+                        'hover:bg-gray-50 dark:hover:bg-white/5' => ! $isCurrentPanel,
+                        'bg-primary-50 dark:bg-primary-400/10 pointer-events-none' => $isCurrentPanel,
                     ])
                 >
                     <x-filament-panel-switch::panel-icon
                         :icon="$panelIcon"
                         :dark-icon="$panelDarkIcon"
-                        :render-as-image="$renderIconAsImage"
+                        :render-as-image="$itemRenderAsImage"
                         @class([
-                            'h-10 w-10 shrink-0 rounded-lg object-cover' => $renderIconAsImage,
-                            'h-6 w-6 shrink-0' => ! $renderIconAsImage,
-                            'text-gray-400 dark:text-gray-500' => ! $renderIconAsImage && ! $isCurrentPanel,
-                            'text-primary-600 dark:text-primary-400' => ! $renderIconAsImage && $isCurrentPanel,
+                            'h-10 w-10 shrink-0 rounded-lg object-cover' => $itemRenderAsImage,
+                            'h-6 w-6 shrink-0' => ! $itemRenderAsImage,
+                            'text-gray-400 dark:text-gray-500' => ! $itemRenderAsImage && ! $isCurrentPanel,
+                            'text-primary-600 dark:text-primary-400' => ! $itemRenderAsImage && $isCurrentPanel,
                         ])
                         :alt="$panelLabel"
                     />
 
                     <span
                         @class([
-                            "flex-1 text-sm font-medium",
-                            "text-gray-700 dark:text-gray-200" => ! $isCurrentPanel,
-                            "text-primary-600 dark:text-primary-400" => $isCurrentPanel,
+                            'flex-1 text-sm font-medium',
+                            'text-gray-700 dark:text-gray-200' => ! $isCurrentPanel,
+                            'text-primary-600 dark:text-primary-400' => $isCurrentPanel,
                         ])
                     >
                         {{ $panelLabel }}
@@ -69,7 +71,7 @@
                     @else
                         <x-filament::icon
                             icon="heroicon-m-chevron-right"
-                            class="h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500"
+                            class="h-5 w-5 shrink-0 text-gray-400 dark:text-gray-500 rtl:rotate-180"
                         />
                     @endif
                 </a>
@@ -77,32 +79,38 @@
         @else
             <a
                 href="{{ $url }}"
-                class="flex flex-col items-center justify-center hover:cursor-pointer group panel-switch-card"
+                @class([
+                    'panel-switch-card group relative flex w-36 max-w-full flex-col items-center justify-center gap-y-3 rounded-xl p-4 shadow-sm ring-1 transition duration-75',
+                    'ring-primary-600 bg-primary-50 dark:ring-primary-400 dark:bg-primary-400/10 pointer-events-none' => $isCurrentPanel,
+                    'ring-gray-950/10 bg-white hover:ring-primary-600 dark:ring-white/10 dark:bg-white/5 dark:hover:ring-primary-400' => ! $isCurrentPanel,
+                ])
             >
-                <div
-                    @class([
-                        "p-2 bg-white rounded-lg shadow-md dark:bg-gray-800 panel-switch-card-section",
-                        "group-hover:ring-2 group-hover:ring-primary-600" => ! $isCurrentPanel,
-                        "ring-2 ring-primary-600" => $isCurrentPanel,
-                    ])
-                >
-                    <x-filament-panel-switch::panel-icon
-                        :icon="$panelIcon"
-                        :dark-icon="$panelDarkIcon"
-                        :render-as-image="$renderIconAsImage"
-                        @class([
-                            'text-primary-600 panel-switch-card-icon' => ! $renderIconAsImage,
-                            'rounded-lg panel-switch-card-image' => $renderIconAsImage,
-                        ])
-                        :style="'width: ' . ($iconSize * 4) . 'px; height: ' . ($iconSize * 4) . 'px;'"
-                        :alt="$panelLabel"
+                @if ($isCurrentPanel)
+                    <x-filament::icon
+                        icon="heroicon-s-check-circle"
+                        class="absolute top-2 end-2 h-4 w-4 text-primary-600 dark:text-primary-400"
                     />
-                </div>
+                @endif
+
+                <x-filament-panel-switch::panel-icon
+                    :icon="$panelIcon"
+                    :dark-icon="$panelDarkIcon"
+                    :render-as-image="$itemRenderAsImage"
+                    @class([
+                        'shrink-0 group-hover:scale-105 transition-transform duration-75 ease-in',
+                        'rounded-lg object-cover panel-switch-card-image' => $itemRenderAsImage,
+                        'panel-switch-card-icon' => ! $itemRenderAsImage,
+                        'text-primary-600 dark:text-primary-400' => ! $itemRenderAsImage,
+                    ])
+                    :style="'width: ' . $iconSize . 'px; height: ' . $iconSize . 'px;'"
+                    :alt="$panelLabel"
+                />
+
                 <span
                     @class([
-                        "mt-2 text-sm font-medium text-center break-words panel-switch-card-title",
-                        "text-gray-400 dark:text-gray-200 group-hover:text-primary-600 group-hover:dark:text-primary-400" => ! $isCurrentPanel,
-                        "text-primary-600 dark:text-primary-400" => $isCurrentPanel,
+                        'panel-switch-card-title text-sm font-medium text-center break-words',
+                        'text-gray-700 dark:text-gray-200' => ! $isCurrentPanel,
+                        'text-primary-600 dark:text-primary-400' => $isCurrentPanel,
                     ])
                 >
                     {{ $panelLabel }}

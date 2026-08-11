@@ -116,7 +116,7 @@
                 :dark-icons="$darkIcons"
                 :icon-size="$iconSize"
                 :render-icon-as-image="$renderIconAsImage"
-                :slide-over="$isSlideOver"
+                :item-style="$panelSwitch->getItemStyle()"
             />
         </x-filament::modal>
     @endif

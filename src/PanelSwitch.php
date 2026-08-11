@@ -2,6 +2,7 @@
 
 namespace BezhanSalleh\PanelSwitch;
 
+use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
 use Closure;
 use Filament\Facades\Filament;
@@ -24,6 +25,8 @@ class PanelSwitch extends Component
     protected bool | Closure $isCircular = false;
 
     protected string | Closure | null $dropdownPlacement = null;
+
+    protected ItemStyle | Closure | null $itemStyle = null;
 
     protected bool | Closure $isModalSlideOver = false;
 
@@ -176,6 +179,24 @@ class PanelSwitch extends Component
         return $placement ? (string) $placement : null;
     }
 
+    public function itemStyle(ItemStyle | Closure | null $style = null): static
+    {
+        $this->itemStyle = $style;
+
+        return $this;
+    }
+
+    public function getItemStyle(): ItemStyle
+    {
+        $style = $this->evaluate($this->itemStyle);
+
+        if ($style instanceof ItemStyle) {
+            return $style;
+        }
+
+        return $this->isModalSlideOver() ? ItemStyle::List : ItemStyle::Cards;
+    }
+
     public function getTriggerStyle(): TriggerStyle
     {
         $style = $this->evaluate($this->triggerStyle);
@@ -285,9 +306,7 @@ class PanelSwitch extends Component
 
     public function isSimple(): bool
     {
-        // Slide-over is a modal variant — asking for it takes priority over simple mode.
-        return (bool) $this->evaluate($this->isSimple)
-            && ! $this->isModalSlideOver();
+        return (bool) $this->evaluate($this->isSimple);
     }
 
     public function isVisible(): bool

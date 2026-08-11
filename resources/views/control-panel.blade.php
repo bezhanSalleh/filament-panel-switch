@@ -3,7 +3,7 @@
     $sectionLabelClass = 'text-[10px] font-semibold uppercase tracking-widest transition-colors';
     $isDropdown = $display === 'dropdown';
     $isModal = $display === 'modal';
-    $isModalVariant = in_array($display, ['modal', 'slide-over'], true);
+    $isCardsResolved = $items === 'cards' || ($items === '' && ! $slideOver);
     $wrapperClass = '[&_.fi-input-wrp]:h-8! [&_.fi-input-wrp]:min-h-0!';
     $selectClass = 'text-xs! py-1!';
     // LTR-only overrides with !important. The control panel forces dir="ltr" on its root,
@@ -24,10 +24,11 @@
     // values so the panel doesn't reposition while the user is still editing dirty
     // values in non-live mode — it only moves once the preview actually changes.
     $isRtl = __('filament-panels::layout.direction') === 'rtl';
+    $isSlideOverPreview = $appliedDisplay === 'modal' && $appliedSlideOver;
     $positionClass = match (true) {
-        $appliedDisplay === 'slide-over' => 'inset-x-0 mx-auto',
-        $isRtl                           => 'left-4',
-        default                          => 'right-4',
+        $isSlideOverPreview => 'inset-x-0 mx-auto',
+        $isRtl              => 'left-4',
+        default             => 'right-4',
     };
 @endphp
 
@@ -179,7 +180,24 @@
                                 <x-filament::input.select class="{{ $selectClass }}" wire:model.live="display">
                                     <option value="dropdown">Dropdown</option>
                                     <option value="modal">Modal</option>
-                                    <option value="slide-over">Slide-over</option>
+                                </x-filament::input.select>
+                            </x-filament::input.wrapper>
+                        </div>
+
+                        <div @class(['flex items-center justify-between', 'opacity-40 pointer-events-none' => !$isModal])>
+                            <span class="{{ $labelClass }}">Slide-over</span>
+                            <x-filament::toggle class="{{ $toggleClass }}" :state="$slideOver ? 'true' : 'false'" wire:click="$toggle('slideOver')" :disabled="!$isModal" />
+                        </div>
+
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
+                            <x-filament::input.wrapper :disabled="!$isModal">
+                                <x-slot name="prefix">
+                                    <span class="{{ $labelClass }}">Items</span>
+                                </x-slot>
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="items" :disabled="!$isModal">
+                                    <option value="">Auto (cards modal / list slide-over)</option>
+                                    <option value="cards">Cards</option>
+                                    <option value="list">List</option>
                                 </x-filament::input.select>
                             </x-filament::input.wrapper>
                         </div>
@@ -201,12 +219,12 @@
                             </x-filament::input.wrapper>
                         </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModalVariant])>
-                            <x-filament::input.wrapper :disabled="!$isModalVariant">
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
+                            <x-filament::input.wrapper :disabled="!$isModal">
                                 <x-slot name="prefix">
                                     <span class="{{ $labelClass }}">Width</span>
                                 </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="modalWidth" :disabled="!$isModalVariant">
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="modalWidth" :disabled="!$isModal">
                                     <option value="">Auto (md slide-over / screen modal)</option>
                                     @foreach (\BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchControlPanel::MODAL_WIDTHS as $width)
                                         <option value="{{ $width }}">{{ $width }}</option>
@@ -215,12 +233,12 @@
                             </x-filament::input.wrapper>
                         </div>
 
-                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !$isModal])>
-                            <x-filament::input.wrapper :disabled="!$isModal">
+                        <div @class([$wrapperClass, 'opacity-40 pointer-events-none' => !($isModal && $isCardsResolved)])>
+                            <x-filament::input.wrapper :disabled="!($isModal && $isCardsResolved)">
                                 <x-slot name="prefix">
                                     <span class="{{ $labelClass }}">Icon Size</span>
                                 </x-slot>
-                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="iconSize" :disabled="!$isModal">
+                                <x-filament::input.select class="{{ $selectClass }}" wire:model.live="iconSize" :disabled="!($isModal && $isCardsResolved)">
                                     <option value="16">16</option>
                                     <option value="24">24</option>
                                     <option value="32">32</option>

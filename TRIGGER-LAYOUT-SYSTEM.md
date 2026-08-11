@@ -145,7 +145,7 @@ Differences to preserve: panel items navigate (`<a href>`), not `wire:click` —
 
 The system above is now implemented in panel-switch (`Enums/TriggerStyle`, `TriggerLayout`, `Concerns/HasTriggerLayout`, `components/trigger.blade.php`), with these decisions:
 
-- **Display priority** — `slideOver(true)` wins over `simple(true)`: `isSimple()` returns `false` whenever slide-over is requested, since slide-over is a modal variant.
+- **Display model** — display is binary: dropdown (`simple()`) or modal. `slideOver()` is a *feature toggle of the modal*, irrelevant in dropdown mode. Content style is decoupled via `itemStyle(ItemStyle::Cards|List)` — either style works in either modal variant; unset defaults to `List` for slide-over, `Cards` for the centered modal. Cards have a fixed footprint (`w-36`); `iconSize()` scales only the icon inside them.
 - **Modal width** — `modalWidth()` accepts Filament's `Width` enum or a string (strings are coerced via `Width::tryFrom`). Unset width defaults per variant in the view: `Width::Medium` for slide-over, `Width::Screen` for the centered modal.
 - **Placement math** — sidebar hooks near the top (`SIDEBAR_START`, `SIDEBAR_NAV_START`) drop down (`bottom-end`); footer-area hooks (`SIDEBAR_NAV_END`, `SIDEBAR_FOOTER`, user-menu hooks without topbar) open upward (`top-end`); everything else `bottom-end`. `dropdownPlacement()` overrides all of it.
 - **RTL** — all positioning uses logical utilities (`start`/`end`/`ms`/`me`), so LTR/RTL mirroring is automatic; Filament's dropdown/modal components handle their own direction awareness.
