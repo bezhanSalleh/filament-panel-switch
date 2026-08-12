@@ -53,10 +53,12 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
                 $panelSwitch->renderHook((string) $overrides['renderHook']);
             }
 
-            if (! empty($overrides['triggerStyle']) || ! empty($overrides['triggerIcon']) || isset($overrides['circular'])) {
+            $triggerIcon = trim((string) ($overrides['triggerIcon'] ?? ''));
+
+            if (! empty($overrides['triggerStyle']) || $triggerIcon !== '' || isset($overrides['circular'])) {
                 $panelSwitch->trigger(
                     style: empty($overrides['triggerStyle']) ? null : (string) $overrides['triggerStyle'],
-                    icon: empty($overrides['triggerIcon']) ? null : (string) $overrides['triggerIcon'],
+                    icon: $triggerIcon === '' ? null : $triggerIcon,
                     circular: isset($overrides['circular']) ? (bool) $overrides['circular'] : null,
                 );
             }
@@ -77,10 +79,13 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
                 $panelSwitch->itemStyle((string) $overrides['items']);
             }
 
-            if (! empty($overrides['cardWidth']) || ! empty($overrides['cardHeight'])) {
+            $cardWidth = trim((string) ($overrides['cardWidth'] ?? ''));
+            $cardHeight = trim((string) ($overrides['cardHeight'] ?? ''));
+
+            if ($cardWidth !== '' || $cardHeight !== '') {
                 $panelSwitch->card(
-                    width: empty($overrides['cardWidth']) ? null : (string) $overrides['cardWidth'],
-                    height: empty($overrides['cardHeight']) ? null : (string) $overrides['cardHeight'],
+                    width: $cardWidth === '' ? null : $cardWidth,
+                    height: $cardHeight === '' ? null : $cardHeight,
                 );
             }
 

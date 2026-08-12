@@ -123,6 +123,10 @@ class PanelSwitchDevTools extends Component
             filament()->getCurrentOrDefaultPanel()->topbar($this->topbar);
         }
 
+        $this->triggerIcon = trim($this->triggerIcon);
+        $this->cardWidth = trim($this->cardWidth);
+        $this->cardHeight = trim($this->cardHeight);
+
         session()->put(self::SESSION_KEY, [
             'topbar' => $this->topbar,
             'renderHook' => $this->renderHook,

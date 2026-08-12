@@ -84,9 +84,26 @@ class PanelSwitch extends Component
                     return '';
                 }
 
-                return view('filament-panel-switch::panel-switch-menu', [
+                $view = view('filament-panel-switch::panel-switch-menu', [
                     'panelSwitch' => $static,
                 ]);
+
+                if (! $static->hasDevTools()) {
+                    return $view;
+                }
+
+                // Dev tools must never lock the page: when a session override
+                // breaks the render, drop the overrides and hide the switcher
+                // for this request — the next render starts clean.
+                try {
+                    return $view->render();
+                } catch (\Throwable $exception) {
+                    session()->forget(Http\Livewire\PanelSwitchDevTools::SESSION_KEY);
+
+                    report($exception);
+
+                    return '';
+                }
             },
         );
     }
