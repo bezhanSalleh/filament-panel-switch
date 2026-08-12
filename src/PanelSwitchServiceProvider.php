@@ -53,9 +53,10 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
                 $panelSwitch->renderHook((string) $overrides['renderHook']);
             }
 
-            if (! empty($overrides['triggerStyle']) || isset($overrides['circular'])) {
+            if (! empty($overrides['triggerStyle']) || ! empty($overrides['triggerIcon']) || isset($overrides['circular'])) {
                 $panelSwitch->trigger(
                     style: empty($overrides['triggerStyle']) ? null : (string) $overrides['triggerStyle'],
+                    icon: empty($overrides['triggerIcon']) ? null : (string) $overrides['triggerIcon'],
                     circular: isset($overrides['circular']) ? (bool) $overrides['circular'] : null,
                 );
             }

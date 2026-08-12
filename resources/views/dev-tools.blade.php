@@ -123,6 +123,15 @@
                         <div class="{{ $wrapperClass }}">
                             <x-filament::input.wrapper>
                                 <x-slot name="prefix">
+                                    <span class="{{ $labelClass }}">Icon</span>
+                                </x-slot>
+                                <x-filament::input class="{{ $selectClass }}" type="text" wire:model="triggerIcon" x-on:blur="$wire.applyTriggerIcon()" x-on:keydown.enter.prevent="$wire.applyTriggerIcon()" placeholder="Current panel's icon" />
+                            </x-filament::input.wrapper>
+                        </div>
+
+                        <div class="{{ $wrapperClass }}">
+                            <x-filament::input.wrapper>
+                                <x-slot name="prefix">
                                     <span class="{{ $labelClass }}">Hook</span>
                                 </x-slot>
                                 <x-filament::input.select class="{{ $selectClass }}" wire:model.live="renderHook">

@@ -230,13 +230,20 @@ When you skip `width` the cards use `9rem`; when you skip `height` they grow wit
 
 ### Trigger
 
-The trigger is the button that opens the switcher. It styles itself by location: an icon button in the topbar, an icon with a label everywhere else. Choose a style yourself with `trigger()`, and round the trigger with `circular`:
+The trigger is the button that opens the switcher. It styles itself by location: an icon button in the topbar, an icon with a label everywhere else. Choose a style yourself with `trigger()`, give the trigger its own icon with `icon`, and round it with `circular`:
 
 ```php
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
+use Filament\Support\Icons\Heroicon;
 
-$panelSwitch->trigger(style: TriggerStyle::IconLabel, circular: true);
+$panelSwitch->trigger(
+    style: TriggerStyle::IconLabel,
+    icon: Heroicon::OutlinedArrowsRightLeft,
+    circular: true,
+);
 ```
+
+When you skip `icon`, the trigger shows the current panel's icon — including its dark-mode variant from `darkIcons()`. The `icon` value follows the same icon contract as `icons()`.
 
 Like `itemStyle()`, the `style` argument also accepts a view name or `View` instance. Your view replaces the trigger markup while the package keeps the render-hook wiring, teleporting, and dropdown placement. It receives `$panelSwitch` and `$layout`, a value object describing where the trigger rendered and how it should present itself.
 

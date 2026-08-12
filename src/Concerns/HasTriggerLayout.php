@@ -21,7 +21,13 @@ trait HasTriggerLayout
         $currentId = $this->getCurrentPanel()->getId();
         $icons = $this->getIcons();
 
-        $renderAsImage = $this->getRenderIconAsImage() && isset($icons[$currentId]);
+        // An explicit trigger icon gives the trigger its own identity;
+        // otherwise it falls back to the current panel's icon.
+        $triggerIcon = $this->getTriggerIcon();
+
+        $renderAsImage = $triggerIcon === null
+            && $this->getRenderIconAsImage()
+            && isset($icons[$currentId]);
 
         return new TriggerLayout(
             renderContext: $classification['context'],
@@ -40,8 +46,8 @@ trait HasTriggerLayout
             label: $this->isDropdown()
                 ? (string) ($this->getLabels()[$currentId] ?? str($currentId)->ucfirst())
                 : $this->getModalHeading(),
-            icon: $icons[$currentId] ?? 'heroicon-o-square-2-stack',
-            darkIcon: $this->getDarkIcons()[$currentId] ?? null,
+            icon: $triggerIcon ?? $icons[$currentId] ?? 'heroicon-o-square-2-stack',
+            darkIcon: $triggerIcon === null ? ($this->getDarkIcons()[$currentId] ?? null) : null,
             renderIconAsImage: $renderAsImage,
         );
     }

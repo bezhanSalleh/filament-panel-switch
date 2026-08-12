@@ -37,6 +37,8 @@ class PanelSwitch extends Component
 
     protected TriggerStyle | string | ViewContract | Closure | null $triggerStyle = null;
 
+    protected string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable | Closure | null $triggerIcon = null;
+
     protected bool | Closure $isCircular = false;
 
     protected ItemStyle | string | ViewContract | Closure | null $itemStyle = null;
@@ -138,12 +140,21 @@ class PanelSwitch extends Component
         return $this->evaluate($this->slideOverPosition) ?? SlideOverPosition::End;
     }
 
+    /**
+     * The icon follows Filament's icon contract and gives the trigger its own
+     * identity; without it, the trigger shows the current panel's icon.
+     */
     public function trigger(
         TriggerStyle | string | ViewContract | Closure | null $style = null,
+        string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable | Closure | null $icon = null,
         bool | Closure | null $circular = null,
     ): static {
         if ($style !== null) {
             $this->triggerStyle = $style;
+        }
+
+        if ($icon !== null) {
+            $this->triggerIcon = $icon;
         }
 
         if ($circular !== null) {
@@ -151,6 +162,11 @@ class PanelSwitch extends Component
         }
 
         return $this;
+    }
+
+    public function getTriggerIcon(): string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable | null
+    {
+        return $this->evaluate($this->triggerIcon);
     }
 
     /**

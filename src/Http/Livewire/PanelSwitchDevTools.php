@@ -25,6 +25,8 @@ class PanelSwitchDevTools extends Component
 
     public string $triggerStyle = '';
 
+    public string $triggerIcon = '';
+
     public bool $circular = false;
 
     public string $display = 'modal';
@@ -125,6 +127,7 @@ class PanelSwitchDevTools extends Component
             'topbar' => $this->topbar,
             'renderHook' => $this->renderHook,
             'triggerStyle' => $this->triggerStyle,
+            'triggerIcon' => $this->triggerIcon,
             'circular' => $this->circular,
             'display' => $this->display,
             'slideOver' => $this->slideOver,
@@ -145,6 +148,11 @@ class PanelSwitchDevTools extends Component
         }
 
         $this->isDirty = true;
+    }
+
+    public function applyTriggerIcon(): void
+    {
+        $this->updated('triggerIcon');
     }
 
     public function applyCardWidth(): void
