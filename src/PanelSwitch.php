@@ -188,6 +188,13 @@ class PanelSwitch extends Component
         return $this;
     }
 
+    /**
+     * Values follow Filament's icon contract: an icon name from any registered
+     * blade-icons set, a backed enum case (e.g. Heroicon), or an Htmlable SVG.
+     * With `asImage: true`, values must be image URLs instead.
+     *
+     * @param  array<string, string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable> | Closure  $icons
+     */
     public function icons(array | Closure $icons, bool $asImage = false): static
     {
         $this->renderIconAsImage = $asImage;
@@ -196,6 +203,9 @@ class PanelSwitch extends Component
         return $this;
     }
 
+    /**
+     * @param  array<string, string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable> | Closure  $darkIcons
+     */
     public function darkIcons(array | Closure $darkIcons): static
     {
         $this->darkIcons = $darkIcons;

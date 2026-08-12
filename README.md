@@ -263,12 +263,14 @@ $panelSwitch->labels([
 
 ### Icons
 
-Give each panel an icon. Keys are panel ids:
+Give each panel an icon. Keys are panel ids, and values follow Filament's icon contract: an icon name from any registered [blade-icons](https://blade-ui-kit.com/blade-icons) set, a backed enum case such as `Heroicon`, or an `Htmlable` SVG:
 
 ```php
+use Filament\Support\Icons\Heroicon;
+
 $panelSwitch->icons([
-    'admin' => 'heroicon-o-square-2-stack',
-    'app' => 'heroicon-o-star',
+    'admin' => Heroicon::OutlinedSquare2Stack,
+    'app' => 'heroicon-o-star', // any registered icon set works, e.g. 'tabler-star'
 ]);
 ```
 

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace BezhanSalleh\PanelSwitch;
 
+use BackedEnum;
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
-use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 final readonly class TriggerLayout
 {
@@ -24,8 +25,8 @@ final readonly class TriggerLayout
         public bool $isCircular,
         public bool $shouldHideWhenCollapsed,
         public string $label,
-        public string | Heroicon $icon,
-        public string | Heroicon | null $darkIcon,
+        public string | BackedEnum | Htmlable $icon,
+        public string | BackedEnum | Htmlable | null $darkIcon,
         public bool $renderIconAsImage,
     ) {}
 }
