@@ -524,10 +524,10 @@ class PanelSwitch extends Component
                 callback: function (Collection $panelCollection) use ($panelIds): Collection {
                     $this->areUserProvidedPanelsValid($panelIds);
 
-                    $withDefaultOrder = $panelCollection->only($panelIds);
-
+                    // Keep the order the ids came in and skip the panels
+                    // the user cannot access.
                     return collect($panelIds)
-                        ->map(fn (string $id) => $withDefaultOrder[$id])
+                        ->map(fn (string $id): ?Panel => $panelCollection->get($id))
                         ->filter();
                 },
                 default: fn (Collection $panelCollection): Collection => $panelCollection
