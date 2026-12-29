@@ -1,0 +1,2 @@
+providers:
+  - BezhanSalleh\PanelSwitch\PanelSwitchServiceProvider

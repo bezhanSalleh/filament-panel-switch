@@ -14,8 +14,10 @@ use Filament\Support\Enums\SlideOverPosition;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use League\Uri\Uri;
 use Throwable;
 
@@ -67,7 +69,7 @@ class PanelSwitch extends Component
 
     public static function make(): static
     {
-        $static = app(static::class);
+        $static = resolve(static::class);
 
         $static->configure();
 
@@ -167,7 +169,7 @@ class PanelSwitch extends Component
      */
     public function trigger(
         TriggerStyle | string | ViewContract | Closure | null $style = null,
-        string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable | Closure | null $icon = null,
+        string | \BackedEnum | Htmlable | Closure | null $icon = null,
         bool | Closure | null $circular = null,
     ): static {
         if ($style !== null) {
@@ -185,7 +187,7 @@ class PanelSwitch extends Component
         return $this;
     }
 
-    public function getTriggerIcon(): string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable | null
+    public function getTriggerIcon(): string | \BackedEnum | Htmlable | null
     {
         return $this->evaluate($this->triggerIcon);
     }
@@ -230,7 +232,7 @@ class PanelSwitch extends Component
      * blade-icons set, a backed enum case (e.g. Heroicon), or an Htmlable SVG.
      * With `asImage: true`, values must be image URLs instead.
      *
-     * @param  array<string, string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable> | Closure  $icons
+     * @param  array<string, string | \BackedEnum | Htmlable> | Closure  $icons
      */
     public function icons(array | Closure $icons, bool $asImage = false): static
     {
@@ -241,7 +243,7 @@ class PanelSwitch extends Component
     }
 
     /**
-     * @param  array<string, string | \BackedEnum | \Illuminate\Contracts\Support\Htmlable> | Closure  $darkIcons
+     * @param  array<string, string | \BackedEnum | Htmlable> | Closure  $darkIcons
      */
     public function darkIcons(array | Closure $darkIcons): static
     {
@@ -488,7 +490,7 @@ class PanelSwitch extends Component
 
     public function isAbleToSwitchPanels(): bool
     {
-        $user = auth()?->user();
+        $user = auth()->user();
 
         if (blank($user)) {
             return false;
@@ -519,7 +521,7 @@ class PanelSwitch extends Component
             ->filter($this->canUserAccessPanel(...))
             ->when(
                 value: filled($panelIds),
-                callback: function ($panelCollection) use ($panelIds) {
+                callback: function (Collection $panelCollection) use ($panelIds): Collection {
                     $this->areUserProvidedPanelsValid($panelIds);
 
                     $withDefaultOrder = $panelCollection->only($panelIds);
@@ -528,17 +530,17 @@ class PanelSwitch extends Component
                         ->map(fn (string $id) => $withDefaultOrder[$id])
                         ->filter();
                 },
-                default: fn ($panelCollection) => $panelCollection
+                default: fn (Collection $panelCollection): Collection => $panelCollection
             )
-            ->mapWithKeys(fn (Panel $panel) => [$panel->getId() => $this->isAbleToSwitchPanels() ? $this->getPanelUrl($panel) : null])
+            ->mapWithKeys(fn (Panel $panel): array => [$panel->getId() => $this->isAbleToSwitchPanels() ? $this->getPanelUrl($panel) : null])
             ->when(
                 value: filled($this->getSortOrder()),
-                callback: fn ($panelCollection) => $panelCollection->sortKeys(descending: $this->getSortOrder() === 'desc')
+                callback: fn (Collection $panelCollection): Collection => $panelCollection->sortKeys(descending: $this->getSortOrder() === 'desc')
             )
-            ->toArray();
+            ->all();
     }
 
-    protected function getPanelUrl(Panel $panel)
+    protected function getPanelUrl(Panel $panel): string
     {
         return Uri::new()
             ->withPath('/' . ltrim($panel->getPath(), '/'))

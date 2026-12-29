@@ -14,7 +14,7 @@ trait HasPanelValidator
      */
     public function areUserProvidedPanelsValid(array $panelIds): void
     {
-        $validated = collect($panelIds)->diff(collect(Filament::getPanels())->keys()->toArray());
+        $validated = collect($panelIds)->diff(collect(Filament::getPanels())->keys()->all());
 
         if ($validated->isNotEmpty()) {
             throw new InvalidArgumentException("Invalid Filament Panel. Make sure the panel ids passed to the `Panel Switch`, are valid and do exist. [`{$validated->implode(', ')}`]");
