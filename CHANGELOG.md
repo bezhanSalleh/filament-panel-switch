@@ -2,6 +2,41 @@
 
 All notable changes to `filament-panel-switch` will be documented in this file.
 
+## 4.0.0 - 2026-12-29
+
+### What's Changed
+
+#### The trigger matches its render hook
+
+The trigger now renders as a topbar button, a sidebar item, or a user menu item, depending on the render hook. If the current panel can't show the hook you chose, the switcher uses the default hook, so the trigger never goes missing.
+
+#### New API for the modal and the dropdown
+
+- `dropdown()` and `modal()` replace `simple()`, `slideOver()`, `modalWidth()` and `modalHeading()`
+- `trigger(style:, icon:, circular:)` sets what the trigger shows and gives it its own icon
+- `itemStyle()` chooses between cards and a list
+- `card(width:, height:)` sets the size of the cards
+- `trigger()` and `itemStyle()` accept your own Blade view, so you no longer publish views
+- Every option accepts a closure
+
+#### Dev tools
+
+`devTools()` adds a box to the page where you can try every option in the browser before you write any configuration. It only shows in the `local` environment with `app.debug` on.
+
+#### Other changes
+
+- Icons accept any Filament icon: a name, an enum case, or an `Htmlable`
+- `iconSize()` now sets the exact icon size in pixels
+- Adds tests, PHPStan and Rector, and runs them in CI
+- Bump dependabot/fetch-metadata from 2.5.0 to 3.1.0 by @dependabot\[bot\] in #63 and #65
+- Bump actions/checkout from 6 to 7 by @dependabot\[bot\] in #66
+
+#### Upgrading
+
+This release has breaking changes. See [Upgrading To 4.x](https://github.com/bezhanSalleh/filament-panel-switch#upgrading-to-4x) in the README.
+
+**Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/3.1.0...4.0.0
+
 ## 3.1.0 - 2026-03-29
 
 ### What's Changed
@@ -33,10 +68,10 @@ All notable changes to `filament-panel-switch` will be documented in this file.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/55
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/55
 * fixed and improved by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/56
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/53
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/52
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/53
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/52
 
 **Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/2.0.0...2.1.0
 
@@ -45,9 +80,9 @@ All notable changes to `filament-panel-switch` will be documented in this file.
 ### What's Changed
 
 * Add support for Filament 4
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/47
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/45
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/bezhanSalleh/filament-panel-switch/pull/49
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/47
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/45
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/bezhanSalleh/filament-panel-switch/pull/49
 
 **Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/1.1.1...2.0.0
 
@@ -80,8 +115,8 @@ All notable changes to `filament-panel-switch` will be documented in this file.
 
 ### What's Changed
 
-* [Fix] Switching between tenant aware panel and normal panel by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/34
-* [Feature&deprecation] `panels()` and `sort()` deprecated `excludes()` by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/35
+* \[Fix\] Switching between tenant aware panel and normal panel by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/34
+* \[Feature&deprecation\] `panels()` and `sort()` deprecated `excludes()` by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/35
 
 **Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/1.0.6...1.0.7
 
@@ -125,7 +160,7 @@ All notable changes to `filament-panel-switch` will be documented in this file.
 
 ### What's Changed
 
-- [Feature] Handle Panel Domains by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/15
+- \[Feature\] Handle Panel Domains by @bezhanSalleh in https://github.com/bezhanSalleh/filament-panel-switch/pull/15
 
 **Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/1.0.2...1.0.3
 
