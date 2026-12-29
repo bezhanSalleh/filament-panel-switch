@@ -4,16 +4,16 @@
 </a>
 
 <p align="center">
-    <a href="https://filamentphp.com/docs/4.x/introduction/overview">
-        <img alt="FILAMENT 4.x" src="https://img.shields.io/badge/FILAMENT-4.x-EBB304?style=for-the-badge">
-    </a>
-    <a href="https://filamentphp.com/docs/5.x/introduction/overview">
-        <img alt="FILAMENT 5.x" src="https://img.shields.io/badge/FILAMENT-5.x-EBB304?style=for-the-badge">
+    <a href="https://filamentphp.com/docs">
+        <img alt="FILAMENT 4.x | 5.x" src="https://img.shields.io/badge/FILAMENT-4.x%20%7C%205.x-EBB304?style=for-the-badge">
     </a>
     <a href="https://packagist.org/packages/bezhansalleh/filament-panel-switch">
         <img alt="Packagist" src="https://img.shields.io/packagist/v/bezhansalleh/filament-panel-switch.svg?style=for-the-badge&logo=packagist">
     </a>
-    <a href="https://github.com/bezhansalleh/filament-panel-switch/actions?query=workflow%3A"fix+php+code+styling"+branch%3A3.x" class="filament-hidden">
+    <a href="https://github.com/bezhansalleh/filament-panel-switch/actions/workflows/run-tests.yml?query=branch%3Amain" class="filament-hidden">
+        <img alt="Tests Passing" src="https://img.shields.io/github/actions/workflow/status/bezhansalleh/filament-panel-switch/run-tests.yml?style=for-the-badge&logo=github&label=tests">
+    </a>
+    <a href="https://github.com/bezhansalleh/filament-panel-switch/actions/workflows/fix-php-code-styling.yml?query=branch%3Amain" class="filament-hidden">
         <img alt="Code Style Passing" src="https://img.shields.io/github/actions/workflow/status/bezhansalleh/filament-panel-switch/fix-php-code-styling.yml?style=for-the-badge&logo=github&label=code%20style">
     </a>
 
@@ -24,11 +24,13 @@
 
 # Panel Switch
 
-Panel Switch adds a switcher to your Filament app that lets users move between panels. The switcher renders a trigger where you place it, and the trigger opens either a dropdown or a modal that lists the panels the user can access. The trigger blends in wherever it lands — it renders as a native topbar button, sidebar item, or user-menu entry depending on the render hook you choose.
+Panel Switch lets your users move between the Filament panels they can access. It adds a button, called the trigger, to your panels. When a user clicks the trigger, the switcher shows the panels in a modal or a dropdown, and the user picks one to go there.
 
-![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/master/art/modern-icon-demo.gif?raw=true "Modern Icon Demo")
-![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/master/art/modern-image-demo.gif?raw=true "Modern Image Demo")
-![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/master/art/demo.gif?raw=true "Simple Demo")
+The trigger matches the place you put it. It looks like a topbar button in the topbar, a navigation item in the sidebar, and a menu item in the user menu.
+
+![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/main/art/modern-icon-demo.gif?raw=true "Modern Icon Demo")
+![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/main/art/modern-image-demo.gif?raw=true "Modern Image Demo")
+![Demo](https://raw.githubusercontent.com/bezhanSalleh/filament-panel-switch/main/art/demo.gif?raw=true "Simple Demo")
 
 <h2 class="filament-hidden">Table Of Contents</h2>
 <ul class="filament-hidden">
@@ -45,10 +47,19 @@ Panel Switch adds a switcher to your Filament app that lets users move between p
 <a href="#panel-access">Panel Access</a>
 </li>
 <li>
-<a href="#dropdown">Dropdown</a>
+<a href="#labels">Labels</a>
+</li>
+<li>
+<a href="#icons">Icons</a>
+</li>
+<li>
+<a href="#sort-order">Sort Order</a>
 </li>
 <li>
 <a href="#modal">Modal</a>
+</li>
+<li>
+<a href="#dropdown">Dropdown</a>
 </li>
 <li>
 <a href="#items">Items</a>
@@ -63,15 +74,6 @@ Panel Switch adds a switcher to your Filament app that lets users move between p
 <a href="#render-hook">Render Hook</a>
 </li>
 <li>
-<a href="#labels">Labels</a>
-</li>
-<li>
-<a href="#icons">Icons</a>
-</li>
-<li>
-<a href="#sort-order">Sort Order</a>
-</li>
-<li>
 <a href="#dev-tools">Dev Tools</a>
 </li>
 <li>
@@ -83,10 +85,16 @@ Panel Switch adds a switcher to your Filament app that lets users move between p
 <a href="#upgrading-to-4x">Upgrading To 4.x</a>
 </li>
 <li>
-<a href="#changelog">Changelog</a>
+<a href="#testing">Testing</a>
+</li>
+<li>
+<a href="#version-support">Version Support</a>
 </li>
 <li>
 <a href="#contributing">Contributing</a>
+</li>
+<li>
+<a href="#changelog">Changelog</a>
 </li>
 <li>
 <a href="#security-vulnerabilities">Security Vulnerabilities</a>
@@ -101,43 +109,34 @@ Panel Switch adds a switcher to your Filament app that lets users move between p
 </li>
 </ul>
 
-#### Compatibility
-
-| Package Version | Filament Version |
-|----------------|---------------------|
-| [1.x](https://github.com/bezhanSalleh/filament-panel-switch/tree/1.x) | [3.x](https://filamentphp.com/docs/3.x/panels/installation) |
-| [2.x](https://github.com/bezhanSalleh/filament-panel-switch/tree/2.x) | [4.x](https://filamentphp.com/docs/4.x/introduction/overview) & [5.x](https://filamentphp.com/docs/5.x/introduction/overview) |
-| [3.x](https://github.com/bezhanSalleh/filament-panel-switch/tree/3.x) | [4.x](https://filamentphp.com/docs/4.x/introduction/overview) & [5.x](https://filamentphp.com/docs/5.x/introduction/overview) |
-| 4.x - current | [4.x](https://filamentphp.com/docs/4.x/introduction/overview) & [5.x](https://filamentphp.com/docs/5.x/introduction/overview) |
-
 ## Installation
 
-Install the package via composer:
+Install the package with Composer:
 
 ```bash
 composer require bezhansalleh/filament-panel-switch
 ```
 
 > [!IMPORTANT]
-> The package follows Filament's theming rules. Create a custom theme if you haven't already, then add this line to your `theme.css` file:
+> The package follows Filament's theming rules, so it needs a custom theme. Create one first if you don't have one yet.
+
+Add the package views to your `theme.css` file:
 
 ```css
 @source '../../../../vendor/bezhansalleh/filament-panel-switch/resources/views/**/*.blade.php';
 ```
 
-Build your theme:
+Then build your theme:
 
 ```bash
 npm run build
 ```
 
----
-
-The switcher works out of the box: it appears as soon as the authenticated user can access two or more panels, and opens a modal by default. Everything beyond that is configuration.
+That's all you need. The switcher shows up as soon as the signed-in user can access two or more panels, and it opens a modal by default.
 
 ## Configuration
 
-Configure the switcher with the `configureUsing` method in a service provider's `boot` method:
+You may configure the switcher in the `boot` method of a service provider using the `configureUsing` method:
 
 ```php
 use BezhanSalleh\PanelSwitch\PanelSwitch;
@@ -147,19 +146,23 @@ PanelSwitch::configureUsing(function (PanelSwitch $panelSwitch) {
 });
 ```
 
+Every example below runs inside this closure.
+
+Each method that accepts a value also accepts a closure that returns the value. The package runs the closure on every request, so the value may depend on the current panel or user. The `asImage` argument of the `icons` method is the only exception: it must be `true` or `false`.
+
 ### Panel Access
 
-The switcher appears when the authenticated user can access two or more panels. It reads access from the `canAccessPanel()` method on your `User` model and hides every panel that method rejects — no extra configuration needed.
+The switcher lists the panels the signed-in user can access. If your `User` model has a `canAccessPanel` method, the switcher only lists the panels that method allows. You don't need to configure anything.
 
-To narrow or reorder the list further, pass panel ids to `panels()`:
+You may choose which panels the switcher lists, and in what order, using the `panels` method:
 
 ```php
 $panelSwitch->panels(['admin', 'dev', 'app']);
 ```
 
-`panels()` also accepts a closure that returns panel ids, which lets you build the list at runtime. The package validates every id and throws an `InvalidArgumentException` for ids that don't match a registered panel.
+The package throws an `InvalidArgumentException` if you pass an id that doesn't belong to a registered panel.
 
-Beyond per-panel access, you can gate the act of switching itself. Define `canSwitchPanels()` on your `User` model and the switcher keeps listing the panels but drops their links while the method returns `false`:
+You may also stop a user from switching without hiding the panels. Add a `canSwitchPanels` method to your `User` model. While it returns `false`, the switcher still lists the panels, but the user can't open them:
 
 ```php
 public function canSwitchPanels(): bool
@@ -168,41 +171,109 @@ public function canSwitchPanels(): bool
 }
 ```
 
-The two gates compose: `canAccessPanel()` decides which panels appear, `canSwitchPanels()` decides whether the user may navigate to any of them. When you skip both methods, every authenticated user can switch freely.
+If your `User` model has neither method, every signed-in user can switch between all panels.
 
-### Dropdown
+### Labels
 
-Call `dropdown()` to present the switcher as a dropdown. The dropdown opens in a direction that matches where the trigger sits — downward from the topbar, upward from the sidebar footer. Pass a `Placement` to override that:
+By default, each panel shows its id with the first letter in uppercase. You may set your own labels using the `labels` method. The array keys are panel ids:
 
 ```php
-use BezhanSalleh\PanelSwitch\Enums\Placement;
+$panelSwitch->labels([
+    'admin' => 'Admin Panel',
+    'general_manager' => __('General Manager'),
+]);
+```
 
-$panelSwitch->dropdown();
-// or
-$panelSwitch->dropdown(placement: Placement::TopEnd);
+### Icons
+
+You may give each panel an icon using the `icons` method. The array keys are panel ids. A value may be any icon that Filament accepts: the name of an icon from an installed [Blade Icons](https://blade-ui-kit.com/blade-icons) set, an icon enum case such as `Heroicon`, or an `Htmlable` object that holds an SVG:
+
+```php
+use Filament\Support\Icons\Heroicon;
+
+$panelSwitch->icons([
+    'admin' => Heroicon::OutlinedSquare2Stack,
+    'app' => 'heroicon-o-star',
+]);
+```
+
+To use images instead of icons, pass image URLs and set the `asImage` argument to `true`. Each URL must start with `http://` or `https://`:
+
+```php
+$panelSwitch->icons([
+    'admin' => 'https://example.com/admin.jpg',
+    'app' => 'https://example.com/app.jpg',
+], asImage: true);
+```
+
+You may provide a second set of icons for dark mode using the `darkIcons` method. The switcher shows them when the dark theme is active:
+
+```php
+$panelSwitch->darkIcons([
+    'admin' => 'heroicon-s-square-2-stack',
+    'app' => 'heroicon-s-star',
+]);
+```
+
+The `iconSize` method sets the size of the icons on [cards](#cards), in pixels. The default is `32`:
+
+```php
+$panelSwitch->iconSize(40);
+```
+
+Icons in the trigger, the dropdown, and the list keep Filament's default sizes.
+
+### Sort Order
+
+By default, the switcher lists the panels in the order you registered them, or in the order you passed to the `panels` method. You may sort them by id using the `sort` method:
+
+```php
+$panelSwitch->sort();       // admin, app, dev
+$panelSwitch->sort('desc'); // dev, app, admin
 ```
 
 ### Modal
 
-The switcher opens a modal by default; call `modal()` to configure it. Every argument is optional and only changes what you pass:
+By default, the switcher opens a modal. You may change the modal using the `modal` method. Every argument is optional:
 
 ```php
 use Filament\Support\Enums\SlideOverPosition;
 use Filament\Support\Enums\Width;
 
 $panelSwitch->modal(
-    slideOver: true,                             // slide in from the edge instead of centering
-    slideOverPosition: SlideOverPosition::Start, // which edge the slide-over enters from
-    width: Width::Medium,                        // any Filament Width; also accepts strings like 'md'
-    heading: 'Available Panels',                 // modal heading, and the trigger label in modal mode
+    slideOver: true,
+    slideOverPosition: SlideOverPosition::Start,
+    width: Width::Medium,
+    heading: 'Available Panels',
 );
 ```
 
-When you skip `width`, the slide-over uses `md` and the centered modal uses `screen`.
+| Argument | Description |
+|---|---|
+| `slideOver` | Opens the modal as a slide-over from the side of the screen instead of in the center. |
+| `slideOverPosition` | The side the slide-over opens from. The default is `SlideOverPosition::End`. |
+| `width` | The width of the modal. Pass a Filament `Width` case or its value, such as `'md'`. The default is `md` for a slide-over and `screen` for a centered modal. |
+| `heading` | The heading of the modal. The trigger uses it as its label too. The default is `Switch Panels`. |
+
+### Dropdown
+
+To open a dropdown instead of a modal, call the `dropdown` method:
+
+```php
+$panelSwitch->dropdown();
+```
+
+The dropdown opens toward the free space around the trigger: downward from the topbar, and upward from the bottom of the sidebar. You may choose the direction yourself by passing a `Placement`:
+
+```php
+use BezhanSalleh\PanelSwitch\Enums\Placement;
+
+$panelSwitch->dropdown(placement: Placement::TopEnd);
+```
 
 ### Items
 
-Items are the entries inside the dropdown or modal. The modal renders them in one of two built-in styles — `Cards` or `List` — and picks `Cards` for the centered modal and `List` for the slide-over when you don't choose:
+Items are the panels that the modal or the dropdown shows. The modal has two item styles: `Cards` and `List`. By default, a centered modal uses `Cards` and a slide-over uses `List`. You may choose the style using the `itemStyle` method:
 
 ```php
 use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
@@ -210,27 +281,37 @@ use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
 $panelSwitch->itemStyle(ItemStyle::List);
 ```
 
-To take over the items markup entirely, pass a view name or a `View` instance instead. Your view replaces the items of whichever presentation is active — including the dropdown — while the trigger and the surrounding chrome stay with the package, so you don't need to publish anything:
+If you need full control over the items, you may pass the name of a Blade view, or a `View` instance, instead. The package renders your view inside the modal or the dropdown, so you don't need to publish the package views:
 
 ```php
 $panelSwitch->itemStyle('filament.panel-switch-items');
 ```
 
-Your view receives `$panelSwitch`, `$panels` (panel id ⇒ url, where the url is `null` while `canSwitchPanels()` denies switching), `$currentPanel`, `$labels`, `$icons`, `$darkIcons`, `$iconSize`, `$isSlideOver`, and `$surface` (`'dropdown'`, `'modal'`, or `'slide-over'`).
+Your view receives the following variables:
+
+| Variable | Description |
+|---|---|
+| `$panelSwitch` | The `PanelSwitch` instance. |
+| `$panels` | The panels to show, as an array of panel id and URL. The URL is `null` while `canSwitchPanels` returns `false`. |
+| `$currentPanel` | The current Filament panel. |
+| `$labels` | The labels, keyed by panel id. |
+| `$icons` | The icons, keyed by panel id. |
+| `$darkIcons` | The dark mode icons, keyed by panel id. |
+| `$iconSize` | The icon size in pixels. |
+| `$isSlideOver` | Whether the modal is a slide-over. |
+| `$surface` | Where the items render: `dropdown`, `modal`, or `slide-over`. |
 
 ### Cards
 
-Cards keep a fixed footprint, so a small modal holds them without overflow and a large one lines them up in tidy rows. Set their geometry with CSS lengths — integers mean pixels:
+By default, a card is `9rem` wide and as tall as its content. You may set the size of the cards using the `card` method. Pass a CSS length as a string, or an integer for pixels:
 
 ```php
 $panelSwitch->card(width: '10rem', height: '8rem');
 ```
 
-When you skip `width` the cards use `9rem`; when you skip `height` they grow with their content.
-
 ### Trigger
 
-The trigger is the button that opens the switcher. It styles itself by location: an icon button in the topbar, an icon with a label everywhere else. Choose a style yourself with `trigger()`, give the trigger its own icon with `icon`, and round it with `circular`:
+The trigger is the button that opens the switcher. By default, it shows only an icon in the topbar, and an icon with a label everywhere else. You may change the trigger using the `trigger` method:
 
 ```php
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
@@ -243,94 +324,53 @@ $panelSwitch->trigger(
 );
 ```
 
-When you skip `icon`, the trigger shows the current panel's icon — including its dark-mode variant from `darkIcons()`. The `icon` value follows the same icon contract as `icons()`.
+| Argument | Description |
+|---|---|
+| `style` | What the trigger shows: `TriggerStyle::Icon`, `TriggerStyle::IconLabel`, or `TriggerStyle::Label`. |
+| `icon` | The icon of the trigger. It accepts the same values as the `icons` method. By default, the trigger shows the icon of the current panel, including its dark mode icon. |
+| `circular` | Makes the trigger fully rounded when it sits in the topbar. |
 
-Like `itemStyle()`, the `style` argument also accepts a view name or `View` instance. Your view replaces the trigger markup while the package keeps the render-hook wiring, teleporting, and dropdown placement. It receives `$panelSwitch` and `$layout`, a value object describing where the trigger rendered and how it should present itself.
+The label of the trigger is the label of the current panel when the switcher opens a dropdown, and the modal heading when it opens a modal. A trigger that shows only an icon shows the label as a tooltip.
+
+If you need full control over the trigger, you may pass the name of a Blade view, or a `View` instance, as the `style`. The package renders your view as the trigger and still opens the modal or the dropdown for you. Your view receives `$panelSwitch` and `$layout`. The `$layout` object describes where the trigger renders and what it should show, for example `$layout->renderContext`, `$layout->label`, and `$layout->icon`.
 
 ### Render Hook
 
-The trigger renders through a Filament [render hook](https://filamentphp.com/docs/4.x/advanced/render-hooks#available-render-hooks). By default it picks `panels::global-search.before` when the panel has a topbar and `panels::user-menu.before` when it doesn't. Point it anywhere else with `renderHook()`:
+The switcher places the trigger using a Filament [render hook](https://filamentphp.com/docs/4.x/advanced/render-hooks#available-render-hooks). By default, it uses `panels::global-search.before` when the panel has a topbar, and `panels::user-menu.before` when it doesn't. You may choose another hook using the `renderHook` method:
 
 ```php
 $panelSwitch->renderHook('panels::sidebar.footer');
 ```
 
-Wherever the hook lands, the trigger adopts the native structure of that region — a sidebar hook produces a real sidebar item, a user-menu hook produces a real user-menu entry — so it never breaks the layout around it.
+The trigger changes its look to match the hook. In the sidebar it renders as a navigation item, and in the user menu it renders as a menu item.
 
-One configuration serves every panel, so a hook can point at a region the current panel doesn't show: a topbar hook on a panel without a topbar, a sidebar hook on a panel with top navigation, or a `panels::sidebar.logo.*` hook on a panel whose topbar carries the logo. The trigger then falls back to the default hook instead of disappearing.
+Your configuration applies to every panel, and panels can have different layouts. If the current panel can't show the hook you chose, the switcher uses the default hook, so the trigger never goes missing. This happens when you choose:
 
-### Labels
-
-Give each panel a label. Keys are panel ids; values are strings or translatable strings:
-
-```php
-$panelSwitch->labels([
-    'admin' => 'Custom Admin Label',
-    'general_manager' => __('General Manager'),
-]);
-```
-
-### Icons
-
-Give each panel an icon. Keys are panel ids, and values follow Filament's icon contract: an icon name from any registered [blade-icons](https://blade-ui-kit.com/blade-icons) set, a backed enum case such as `Heroicon`, or an `Htmlable` SVG:
-
-```php
-use Filament\Support\Icons\Heroicon;
-
-$panelSwitch->icons([
-    'admin' => Heroicon::OutlinedSquare2Stack,
-    'app' => 'heroicon-o-star', // any registered icon set works, e.g. 'tabler-star'
-]);
-```
-
-Pass image URLs and set `asImage: true` to use images instead:
-
-```php
-$panelSwitch->icons([
-    'admin' => 'https://example.com/admin.jpg',
-    'app' => 'https://example.com/app.jpg',
-], asImage: true);
-```
-
-Provide dark-mode variants with `darkIcons()`; the switcher swaps them in automatically when the theme is dark:
-
-```php
-$panelSwitch->darkIcons([
-    'admin' => 'heroicon-s-square-2-stack',
-    'app' => 'heroicon-s-star',
-]);
-```
-
-Set the icon size in pixels with `iconSize()` (default `32`). The size applies inside cards; the trigger, the dropdown, and list items keep Filament's native sizing so they blend in:
-
-```php
-$panelSwitch->iconSize(40);
-```
-
-### Sort Order
-
-Panels list in registration order, or in the order you pass to `panels()`. Call `sort()` to sort them alphabetically by id:
-
-```php
-$panelSwitch
-    ->panels(['admin', 'dev', 'app'])
-    ->sort();         // ascending: ['admin', 'app', 'dev']
-    // ->sort('desc') // descending: ['dev', 'app', 'admin']
-```
+- a topbar hook on a panel without a topbar.
+- a sidebar hook on a panel that uses top navigation.
+- a `panels::sidebar.logo.*` hook on a panel with a topbar, because Filament then shows the logo in the topbar. Use `panels::topbar.logo.before` or `panels::topbar.logo.after` on those panels.
 
 ### Dev Tools
 
-The package ships a dev-only configurator: a docked card that previews every option live — mode, trigger style, render hook, items, card geometry — and stores your choices in the session, so you can find the right combination before writing any configuration:
+Dev tools let you try the options in your browser before you write any configuration. They add a small box to the corner of the page. In it, you may change the trigger, the render hook, the modal or dropdown, the items, and the cards, and see the result on the page. You may also turn the topbar and the top navigation of the panel on and off to check the trigger in each layout. The package keeps your choices in the session.
+
+You may enable dev tools using the `devTools` method:
 
 ```php
 $panelSwitch->devTools();
-// or, to batch changes behind an Apply button instead of reloading per change:
+```
+
+By default, the page reloads after each change. To make several changes first and apply them together with the **Apply** button, set the `live` argument to `false`:
+
+```php
 $panelSwitch->devTools(live: false);
 ```
 
-Dev tools only render when the app environment is `local` and `app.debug` is on — they never reach production.
+Dev tools only show when your app runs in the `local` environment with `app.debug` turned on, so they never show in production. If one of your choices breaks the page, such as an icon name that doesn't exist, the package removes your choices and loads the page as usual.
 
 ### Full Example
+
+The following example uses most of the options together:
 
 ```php
 use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
@@ -354,8 +394,6 @@ PanelSwitch::configureUsing(function (PanelSwitch $panelSwitch) {
             'app' => 'heroicon-s-star',
         ])
         ->sort()
-        ->trigger(style: TriggerStyle::IconLabel, circular: true)
-        ->renderHook('panels::sidebar.footer')
         ->modal(
             slideOver: true,
             width: Width::Medium,
@@ -364,55 +402,68 @@ PanelSwitch::configureUsing(function (PanelSwitch $panelSwitch) {
         ->itemStyle(ItemStyle::Cards)
         ->card(width: '10rem')
         ->iconSize(40)
+        ->trigger(style: TriggerStyle::IconLabel, circular: true)
+        ->renderHook('panels::sidebar.footer')
         ->devTools(live: false);
 });
 ```
 
-### Testing
-
-```bash
-composer test
-```
-
 ## Upgrading To 4.x
 
-Version 4 replaces the mode flags with surface methods: you now declare the presentation you want by configuring it. The old methods are removed, so update your configuration when you upgrade:
+Version 4 changes how you choose between the modal and the dropdown. You now call `modal()` or `dropdown()` and pass the options you need. Version 4 removes the old methods, so replace them as follows:
 
 | 3.x | 4.x |
 |---|---|
 | `->simple()` | `->dropdown()` |
 | `->slideOver()` | `->modal(slideOver: true)` |
-| `->modalWidth('sm')` | `->modal(width: 'sm')` or `->modal(width: Width::Small)` |
+| `->modalWidth('sm')` | `->modal(width: 'sm')` |
 | `->modalHeading('Available Panels')` | `->modal(heading: 'Available Panels')` |
-| `->iconSize(32)` — rendered at 4× the value (128px) | `->iconSize(32)` — rendered at exactly 32px; size cards with `->card()` |
+| `->isSimple()` | `->isDropdown()` |
+| `->isModalSlideOver()` | `->isSlideOver()` |
 
-Behavior changes to review:
+Version 4 also changes some behavior. Review the following after you upgrade:
 
-- **The trigger adapts to its render hook.** The same `renderHook()` call now produces a native topbar button, sidebar item, or user-menu entry depending on the hook, instead of one fixed button. If you relied on the old markup, check your hook's result after upgrading.
-- **Cards no longer scale with the icon.** `iconSize()` sizes only the icon; set the card footprint with `card(width:, height:)`.
-- **Item style is yours to choose.** The slide-over defaults to `List` and the centered modal to `Cards`, and `itemStyle()` overrides either — in 3.x the variant dictated the style.
-- **Custom markup no longer requires publishing views.** Pass a view to `itemStyle()` or `trigger()` instead; published 3.x views won't match the new structure.
+- **The trigger matches its render hook.** The trigger now renders as a topbar button, a sidebar item, or a user menu item, depending on the hook. In 3.x, it always rendered the same button. If you styled the old trigger, check it after you upgrade.
+- **A hook the panel can't show uses the default hook.** One example is a topbar hook on a panel without a topbar. In 3.x, the switcher did not show on that panel.
+- **The icon size no longer sets the card size.** `iconSize()` now sets the exact size of the icon in pixels. In 3.x, the icon rendered at four times the value. Use `card()` to set the size of the cards.
+- **You choose the item style.** By default, a slide-over uses `List` and a centered modal uses `Cards`, and `itemStyle()` changes either one. In 3.x, you could not change the style.
+- **You no longer publish views to change the markup.** Pass your own view to `itemStyle()` or `trigger()` instead. Views you published in 3.x don't match the new markup, so delete them from `resources/views/vendor/filament-panel-switch`.
 
-The `canAccessPanel()` / `canSwitchPanels()` contract on your `User` model is unchanged.
+The `canAccessPanel` and `canSwitchPanels` methods on your `User` model work as before.
 
-## Changelog
+## Testing
 
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
+You may run the tests using Composer:
+
+```bash
+composer test
+```
+
+## Version Support
+
+Only the latest major plugin line receives active development. Older lines stay installable for legacy projects, but they have reached end of life and get no new features or fixes.
+
+| Plugin | Filament | Status |
+|---|---|---|
+| **[`4.x`](https://github.com/bezhansalleh/filament-panel-switch/tree/main)** | [v4](https://filamentphp.com/docs/4.x/introduction/installation) & [v5](https://filamentphp.com/docs/5.x/introduction/installation) | **Active** — new features + bug fixes (lives on `main`) |
+| [`3.x`](https://github.com/bezhansalleh/filament-panel-switch/tree/3.x) | [v4](https://filamentphp.com/docs/4.x/introduction/installation) & [v5](https://filamentphp.com/docs/5.x/introduction/installation) | End of life |
+| [`2.x`](https://github.com/bezhansalleh/filament-panel-switch/tree/2.x) | [v4](https://filamentphp.com/docs/4.x/introduction/installation) & [v5](https://filamentphp.com/docs/5.x/introduction/installation) | End of life |
+| [`1.x`](https://github.com/bezhansalleh/filament-panel-switch/tree/1.x) | [v3](https://filamentphp.com/docs/3.x/panels/installation) | End of life |
 
 ## Contributing
 
-If you want to contribute to this package, you may want to test it in a real Filament project:
+To work on the package, test your changes in a real Filament app:
 
-* Fork this repository to your GitHub account.
-* Create a Filament app locally.
-* Clone your fork in your Filament app's root directory.
-* In the `/filament-panel-switch` directory, create a branch for your fix, e.g. `fix/error-message.`
+1. Fork this repository to your GitHub account.
+2. Create a Filament app on your machine.
+3. Clone your fork into the root directory of the app.
+4. In the `filament-panel-switch` directory, create a branch for your change, such as `fix/error-message`.
 
-Install the package in your app's `composer.json`:
+Then add the package to the `composer.json` file of the app:
 
-```php
+```json
 "require": {
-    "bezhansalleh/filament-panel-switch": "dev-fix/error-message as main-dev",
+    "bezhansalleh/filament-panel-switch": "dev-fix/error-message as main-dev"
 },
 "repositories": [
     {
@@ -422,7 +473,17 @@ Install the package in your app's `composer.json`:
 ]
 ```
 
-Now, run `composer update`.
+Finally, run `composer update` in the app.
+
+Before you open a pull request, run the checks in the package directory:
+
+```bash
+composer finalize
+```
+
+## Changelog
+
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
 
 ## Security Vulnerabilities
 
