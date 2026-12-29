@@ -11,3 +11,5 @@ phpunit.xml
 phpstan.neon
 vendor
 .phpunit.cache
+API-V4-PLAN.md
+TRIGGER-LAYOUT-SYSTEM.md
