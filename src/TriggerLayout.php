@@ -24,6 +24,7 @@ final readonly class TriggerLayout
         public bool $hasVisual,
         public bool $isCircular,
         public bool $shouldHideWhenCollapsed,
+        public bool $isSidebarCollapsible,
         public string $label,
         public string | BackedEnum | Htmlable $icon,
         public string | BackedEnum | Htmlable | null $darkIcon,

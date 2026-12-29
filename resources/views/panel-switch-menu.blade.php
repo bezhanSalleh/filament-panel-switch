@@ -12,13 +12,20 @@
     $defaultIcon = 'heroicon-o-square-2-stack';
 @endphp
 
-<div @class([
-    'fi-ps',
-    '-mx-2' => $layout->spacingKey === 'sidebar-nav',
-    'mx-2' => $layout->spacingKey === 'topbar-edge',
-    '-me-2' => $layout->spacingKey === 'user-menu-before',
-    '-ms-2' => $layout->spacingKey === 'user-menu-after',
-])>
+<div
+    @if ($layout->spacingKey === 'sidebar-nav' && $layout->isSidebarCollapsible)
+        x-bind:class="{ '-mx-2': $store.sidebar.isOpen, 'mx-auto w-full max-w-10': ! $store.sidebar.isOpen }"
+    @endif
+    @class([
+        'fi-ps',
+        '-mx-2' => $layout->spacingKey === 'sidebar-nav',
+        'mx-4 mt-3' => $layout->spacingKey === 'sidebar-start',
+        'mx-4 mb-3 border-t border-gray-950/5 pt-3 dark:border-white/10' => $layout->spacingKey === 'sidebar-footer',
+        'mx-2' => $layout->spacingKey === 'topbar-edge',
+        '-me-2' => $layout->spacingKey === 'user-menu-before',
+        '-ms-2' => $layout->spacingKey === 'user-menu-after',
+    ])
+>
     @if ($panelSwitch->isDropdown())
         {{-- DROPDOWN MODE --}}
         <x-filament::dropdown

@@ -257,6 +257,8 @@ $panelSwitch->renderHook('panels::sidebar.footer');
 
 Wherever the hook lands, the trigger adopts the native structure of that region — a sidebar hook produces a real sidebar item, a user-menu hook produces a real user-menu entry — so it never breaks the layout around it.
 
+One configuration serves every panel, so a hook can point at a region the current panel doesn't show: a topbar hook on a panel without a topbar, a sidebar hook on a panel with top navigation, or a `panels::sidebar.logo.*` hook on a panel whose topbar carries the logo. The trigger then falls back to the default hook instead of disappearing.
+
 ### Labels
 
 Give each panel a label. Keys are panel ids; values are strings or translatable strings:

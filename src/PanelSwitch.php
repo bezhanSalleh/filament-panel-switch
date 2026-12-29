@@ -551,8 +551,11 @@ class PanelSwitch extends Component
     {
         $hook = $this->evaluate($this->renderHook);
 
+        // One configuration serves every panel, so a hook the current
+        // panel's layout cannot show falls back to the default placement
+        // instead of taking the switcher away.
         return match (true) {
-            filled($hook) => (string) $hook,
+            filled($hook) && $this->isHookReachable((string) $hook) => (string) $hook,
             $this->getCurrentPanel()->hasTopbar() => PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
             default => PanelsRenderHook::USER_MENU_BEFORE
         };

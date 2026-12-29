@@ -28,8 +28,7 @@
         $iconClasses = match (true) {
             $layout->renderIconAsImage && $layout->sidebarVariant !== null => 'h-6 w-6 shrink-0 rounded-full object-cover',
             $layout->renderIconAsImage => 'h-5 w-5 shrink-0 rounded-full object-cover',
-            $layout->sidebarVariant === 'nav-item' => 'fi-sidebar-item-icon',
-            $layout->sidebarVariant === 'footer-item' => 'h-6 w-6 shrink-0',
+            $layout->sidebarVariant !== null => 'h-6 w-6 shrink-0 text-gray-400 dark:text-gray-500',
             default => 'h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400',
         };
     @endphp
@@ -39,6 +38,8 @@
         aria-label="{{ $layout->label }}"
         @if (! $layout->hasLabel)
             x-tooltip="{ content: @js($layout->label), theme: $store.theme }"
+        @elseif ($layout->isSidebarCollapsible)
+            x-tooltip="$store.sidebar.isOpen ? false : { content: @js($layout->label), placement: document.dir === 'rtl' ? 'left' : 'right', theme: $store.theme }"
         @endif
         @if ($layout->shouldHideWhenCollapsed)
             x-show="$store.sidebar.isOpen"
@@ -69,7 +70,7 @@
 
         @if ($layout->hasLabel)
             <span
-                @if ($layout->renderContext === 'sidebar')
+                @if ($layout->isSidebarCollapsible)
                     x-show="$store.sidebar.isOpen"
                 @endif
                 @class([

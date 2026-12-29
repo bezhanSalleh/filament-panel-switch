@@ -43,6 +43,7 @@ trait HasTriggerLayout
             hasVisual: $style->hasVisual(),
             isCircular: $this->isCircular(),
             shouldHideWhenCollapsed: $classification['hideWhenCollapsed'] && filament()->isSidebarCollapsibleOnDesktop(),
+            isSidebarCollapsible: $classification['context'] === 'sidebar' && filament()->isSidebarCollapsibleOnDesktop(),
             label: $this->isDropdown()
                 ? (string) ($this->getLabels()[$currentId] ?? str($currentId)->ucfirst())
                 : $this->getModalHeading(),
@@ -58,6 +59,25 @@ trait HasTriggerLayout
             $this->getRenderHook(),
             $this->getCurrentPanel()->hasTopbar(),
         )['context'];
+    }
+
+    /**
+     * Whether the current panel's layout renders the hook where a desktop user
+     * can reach it. Filament only renders topbar hooks when the panel has a
+     * topbar, hides the sidebar behind top navigation, and hides the sidebar
+     * header whenever a topbar carries the logo.
+     */
+    protected function isHookReachable(string $hook): bool
+    {
+        $panel = $this->getCurrentPanel();
+        $hook = str($hook);
+
+        return match (true) {
+            $hook->startsWith(['panels::topbar.', 'panels::global-search.']) => $panel->hasTopbar(),
+            $hook->startsWith('panels::sidebar.logo.') => $panel->hasNavigation() && ! $panel->hasTopNavigation() && ! $panel->hasTopbar(),
+            $hook->startsWith('panels::sidebar.') => $panel->hasNavigation() && ! $panel->hasTopNavigation(),
+            default => true,
+        };
     }
 
     /**
@@ -115,6 +135,8 @@ trait HasTriggerLayout
 
         $spacingKey = match ($hook) {
             PanelsRenderHook::SIDEBAR_NAV_START, PanelsRenderHook::SIDEBAR_NAV_END => 'sidebar-nav',
+            PanelsRenderHook::SIDEBAR_START => 'sidebar-start',
+            PanelsRenderHook::SIDEBAR_FOOTER => 'sidebar-footer',
             PanelsRenderHook::TOPBAR_START, PanelsRenderHook::TOPBAR_END => 'topbar-edge',
             PanelsRenderHook::USER_MENU_BEFORE => $hasTopbar ? 'user-menu-before' : 'none',
             PanelsRenderHook::USER_MENU_AFTER => $hasTopbar ? 'user-menu-after' : 'none',
