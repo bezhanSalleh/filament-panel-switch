@@ -21,6 +21,8 @@ class PanelSwitchDevTools extends Component
 
     public bool $topbar = true;
 
+    public bool $topNavigation = false;
+
     public string $renderHook = '';
 
     public string $triggerStyle = '';
@@ -69,6 +71,7 @@ class PanelSwitchDevTools extends Component
         $panelSwitch = PanelSwitch::make();
 
         $this->topbar = $panel->hasTopbar();
+        $this->topNavigation = $panel->hasTopNavigation();
         $this->live = $panelSwitch->hasLiveDevTools();
         $this->display = $panelSwitch->isDropdown() ? 'dropdown' : 'modal';
         $this->slideOver = $panelSwitch->isSlideOver();
@@ -123,12 +126,17 @@ class PanelSwitchDevTools extends Component
             filament()->getCurrentOrDefaultPanel()->topbar($this->topbar);
         }
 
+        if ($property === 'topNavigation') {
+            filament()->getCurrentOrDefaultPanel()->topNavigation($this->topNavigation);
+        }
+
         $this->triggerIcon = trim($this->triggerIcon);
         $this->cardWidth = trim($this->cardWidth);
         $this->cardHeight = trim($this->cardHeight);
 
         session()->put(self::SESSION_KEY, [
             'topbar' => $this->topbar,
+            'topNavigation' => $this->topNavigation,
             'renderHook' => $this->renderHook,
             'triggerStyle' => $this->triggerStyle,
             'triggerIcon' => $this->triggerIcon,
@@ -187,6 +195,7 @@ class PanelSwitchDevTools extends Component
     {
         return view('filament-panel-switch::dev-tools', [
             'hasTopbar' => $this->topbar,
+            'hasSidebar' => ! $this->topNavigation,
         ]);
     }
 }

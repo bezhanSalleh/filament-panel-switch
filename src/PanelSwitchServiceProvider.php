@@ -49,6 +49,10 @@ class PanelSwitchServiceProvider extends PackageServiceProvider
                 filament()->getCurrentOrDefaultPanel()->topbar((bool) $overrides['topbar']);
             }
 
+            if (isset($overrides['topNavigation'])) {
+                filament()->getCurrentOrDefaultPanel()->topNavigation((bool) $overrides['topNavigation']);
+            }
+
             if (! empty($overrides['renderHook'])) {
                 $panelSwitch->renderHook((string) $overrides['renderHook']);
             }

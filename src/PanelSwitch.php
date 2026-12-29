@@ -5,6 +5,7 @@ namespace BezhanSalleh\PanelSwitch;
 use BezhanSalleh\PanelSwitch\Enums\ItemStyle;
 use BezhanSalleh\PanelSwitch\Enums\Placement;
 use BezhanSalleh\PanelSwitch\Enums\TriggerStyle;
+use BezhanSalleh\PanelSwitch\Http\Livewire\PanelSwitchDevTools;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Panel;
@@ -16,6 +17,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Arr;
 use League\Uri\Uri;
+use Throwable;
 
 class PanelSwitch extends Component
 {
@@ -76,36 +78,38 @@ class PanelSwitch extends Component
     {
         $static = static::make();
 
+        // Dev tools must never lock the page. A broken override cannot be
+        // caught mid-layout — a failed nested view flushes the whole view
+        // factory and takes the page down with it — so the switcher renders
+        // once here, before the layout starts, and the overrides are dropped
+        // when that fails.
+        if ($static->hasDevTools() && filled(session(PanelSwitchDevTools::SESSION_KEY))) {
+            try {
+                $static->render();
+            } catch (Throwable $exception) {
+                session()->forget(PanelSwitchDevTools::SESSION_KEY);
+
+                report($exception);
+
+                $static = static::make();
+            }
+        }
+
         FilamentView::registerRenderHook(
             name: $static->getRenderHook(),
-            hook: function () use ($static) {
-
-                if (! $static->isVisible()) {
-                    return '';
-                }
-
-                $view = view('filament-panel-switch::panel-switch-menu', [
-                    'panelSwitch' => $static,
-                ]);
-
-                if (! $static->hasDevTools()) {
-                    return $view;
-                }
-
-                // Dev tools must never lock the page: when a session override
-                // breaks the render, drop the overrides and hide the switcher
-                // for this request — the next render starts clean.
-                try {
-                    return $view->render();
-                } catch (\Throwable $exception) {
-                    session()->forget(Http\Livewire\PanelSwitchDevTools::SESSION_KEY);
-
-                    report($exception);
-
-                    return '';
-                }
-            },
+            hook: fn (): string => $static->render(),
         );
+    }
+
+    public function render(): string
+    {
+        if (! $this->isVisible()) {
+            return '';
+        }
+
+        return view('filament-panel-switch::panel-switch-menu', [
+            'panelSwitch' => $this,
+        ])->render();
     }
 
     /**

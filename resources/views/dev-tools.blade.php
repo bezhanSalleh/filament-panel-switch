@@ -106,6 +106,17 @@
                             </x-filament::input.wrapper>
                         </div>
 
+                        @if ($hasTopbar)
+                            <div class="{{ $wrapperClass }}">
+                                <x-filament::input.wrapper class="[&_.fi-input-wrp-content-ctn]:items-center! [&_.fi-input-wrp-content-ctn]:flex [&_.fi-input-wrp-content-ctn]:justify-end [&_.fi-input-wrp-content-ctn]:pe-2">
+                                    <x-slot name="prefix">
+                                        <span class="{{ $labelClass }}">Top Nav</span>
+                                    </x-slot>
+                                    <x-filament::toggle class="{{ $toggleClass }}" :state="$topNavigation ? 'true' : 'false'" wire:click="$toggle('topNavigation')" />
+                                </x-filament::input.wrapper>
+                            </div>
+                        @endif
+
                         <div class="{{ $wrapperClass }}">
                             <x-filament::input.wrapper>
                                 <x-slot name="prefix">
@@ -142,16 +153,22 @@
                                             <option value="panels::global-search.after">Global Search After</option>
                                             <option value="panels::topbar.start">Topbar Start</option>
                                             <option value="panels::topbar.end">Topbar End</option>
+                                            <option value="panels::topbar.logo.before">Logo Before</option>
+                                            <option value="panels::topbar.logo.after">Logo After</option>
                                         </optgroup>
                                     @endif
-                                    <optgroup label="Sidebar">
-                                        <option value="panels::sidebar.logo.before">Logo Before</option>
-                                        <option value="panels::sidebar.logo.after">Logo After</option>
-                                        <option value="panels::sidebar.nav.start">Nav Start</option>
-                                        <option value="panels::sidebar.nav.end">Nav End</option>
-                                        <option value="panels::sidebar.start">Header</option>
-                                        <option value="panels::sidebar.footer">Footer</option>
-                                    </optgroup>
+                                    @if ($hasSidebar)
+                                        <optgroup label="Sidebar">
+                                            @unless ($hasTopbar)
+                                                <option value="panels::sidebar.logo.before">Logo Before</option>
+                                                <option value="panels::sidebar.logo.after">Logo After</option>
+                                            @endunless
+                                            <option value="panels::sidebar.nav.start">Nav Start</option>
+                                            <option value="panels::sidebar.nav.end">Nav End</option>
+                                            <option value="panels::sidebar.start">Header</option>
+                                            <option value="panels::sidebar.footer">Footer</option>
+                                        </optgroup>
+                                    @endif
                                     <optgroup label="User Menu">
                                         <option value="panels::user-menu.before">Before</option>
                                         <option value="panels::user-menu.after">After</option>
