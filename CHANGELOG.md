@@ -2,6 +2,14 @@
 
 All notable changes to `filament-panel-switch` will be documented in this file.
 
+## 4.0.1 - 2026-12-29
+
+### What's Changed
+
+- Fixes an "Undefined array key" error when `panels()` lists a panel the current user cannot access. The switcher now leaves that panel out. Reported by @pintend in #68.
+
+**Full Changelog**: https://github.com/bezhanSalleh/filament-panel-switch/compare/4.0.0...4.0.1
+
 ## 4.0.0 - 2026-12-29
 
 ### What's Changed
